@@ -1,0 +1,2754 @@
+/* ==========================================
+   FoodBridge — Professional Food App UI
+   Design System v2.0
+   ========================================== */
+
+/* ==========================================
+   1. GOOGLE FONTS & ROOT VARIABLES
+   ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* === Brand Colors === */
+    --brand-primary: #FF6B35;
+    /* Warm amber-orange */
+    --brand-secondary: #0F9B8E;
+    /* Deep teal */
+    --brand-dark: #1a1a2e;
+    /* Deep charcoal */
+    --brand-dark-2: #16213e;
+    /* Sidebar deep */
+    --brand-dark-3: #0f3460;
+    /* Card dark hover */
+
+    /* === Neutral Palette === */
+    --cream: #FFF8F0;
+    /* Warm off-white background */
+    --cream-dark: #FFF0E0;
+    /* Slightly warmer */
+    --white: #FFFFFF;
+    --gray-50: #fafafa;
+    --gray-100: #f4f4f5;
+    --gray-200: #e4e4e7;
+    --gray-300: #d4d4d8;
+    --gray-400: #a1a1aa;
+    --gray-500: #71717a;
+    --gray-600: #52525b;
+    --gray-700: #3f3f46;
+    --gray-800: #27272a;
+    --gray-900: #18181b;
+
+    /* === Status Colors === */
+    --success: #22c55e;
+    --success-light: rgba(34, 197, 94, 0.12);
+    --danger: #ef4444;
+    --danger-light: rgba(239, 68, 68, 0.12);
+    --warning: #f59e0b;
+    --warning-light: rgba(245, 158, 11, 0.12);
+    --info: #3b82f6;
+    --info-light: rgba(59, 130, 246, 0.12);
+
+    /* === Gradients === */
+    --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FF8C55 100%);
+    --gradient-brand: linear-gradient(135deg, #FF6B35 0%, #0F9B8E 100%);
+    --gradient-dark: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    --gradient-card: linear-gradient(145deg, #ffffff 0%, #fff8f0 100%);
+    --gradient-success: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    --gradient-hero-overlay: linear-gradient(135deg, rgba(26, 26, 46, 0.75) 0%, rgba(255, 107, 53, 0.3) 100%);
+
+    /* === Shadows === */
+    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16);
+    --shadow-brand: 0 8px 24px rgba(255, 107, 53, 0.25);
+    --shadow-teal: 0 8px 24px rgba(15, 155, 142, 0.20);
+
+    /* === Border Radius === */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    --radius-full: 9999px;
+
+    /* === Transitions === */
+    --transition-fast: all 0.15s ease;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* === Typography === */
+    --font-heading: 'Poppins', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+
+    /* === Spacing === */
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 72px;
+    --navbar-height: 68px;
+}
+
+/* ==========================================
+   2. RESET & BASE
+   ========================================== */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--cream);
+    color: var(--gray-800);
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading);
+    color: var(--gray-900);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+    color: var(--brand-primary);
+    transition: var(--transition-fast);
+}
+
+a:hover {
+    color: #e55a24;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ==========================================
+   3. NAVBAR
+   ========================================== */
+.navbar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 0.9rem 0;
+    height: var(--navbar-height);
+    transition: var(--transition);
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+}
+
+.navbar.scrolled {
+    box-shadow: var(--shadow-md);
+    background: rgba(255, 255, 255, 0.99) !important;
+}
+
+.navbar-brand {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--gray-900) !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    letter-spacing: -0.5px;
+}
+
+.navbar-brand span.brand-dot {
+    color: var(--brand-primary);
+}
+
+.navbar-brand:hover {
+    color: var(--brand-dark) !important;
+}
+
+.nav-link {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--gray-600) !important;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+    font-size: 0.95rem;
+}
+
+.nav-link:hover {
+    color: var(--brand-primary) !important;
+    background: rgba(255, 107, 53, 0.06);
+}
+
+.dropdown-menu {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+    animation: dropdownFade 0.2s ease;
+}
+
+@keyframes dropdownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-item {
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    transition: var(--transition-fast);
+}
+
+.dropdown-item:hover {
+    background: var(--cream-dark);
+    color: var(--brand-primary);
+}
+
+/* ==========================================
+   4. SIDEBAR
+   ========================================== */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: var(--sidebar-collapsed);
+    background: var(--gradient-dark);
+    z-index: 1050;
+    overflow: hidden;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.sidebar:hover {
+    width: var(--sidebar-width);
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar-header {
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 1.1rem;
+    gap: 0.9rem;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-logo-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-brand);
+}
+
+.sidebar-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: white;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    letter-spacing: -0.3px;
+}
+
+.sidebar:hover .sidebar-title {
+    opacity: 1;
+}
+
+.sidebar-menu {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1rem 0;
+    scrollbar-width: none;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    display: none;
+}
+
+.sidebar-section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0.8rem 1.35rem 0.3rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar:hover .sidebar-section-label {
+    opacity: 1;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1.1rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: var(--transition-fast);
+    position: relative;
+    margin: 0.1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--brand-primary);
+    border-radius: 0 3px 3px 0;
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+}
+
+.sidebar-item:hover,
+.sidebar-item.active {
+    background: rgba(255, 107, 53, 0.12);
+    color: white;
+}
+
+.sidebar-item:hover::before,
+.sidebar-item.active::before {
+    transform: scaleY(1);
+}
+
+.sidebar-item.active {
+    color: var(--brand-primary);
+    font-weight: 600;
+}
+
+.sidebar-item i {
+    font-size: 1.2rem;
+    min-width: 1.2rem;
+    text-align: center;
+    flex-shrink: 0;
+    transition: var(--transition-fast);
+}
+
+.sidebar-item:hover i,
+.sidebar-item.active i {
+    color: var(--brand-primary);
+    transform: scale(1.1);
+}
+
+.sidebar-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar:hover .sidebar-text {
+    opacity: 1;
+}
+
+.sidebar-badge {
+    margin-left: auto;
+    background: var(--brand-primary);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+    min-width: 20px;
+    text-align: center;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar:hover .sidebar-badge {
+    opacity: 1;
+}
+
+.sidebar-footer {
+    padding: 0.75rem 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    flex-shrink: 0;
+}
+
+/* Sidebar tooltip for collapsed state */
+.sidebar-item:not(.sidebar:hover .sidebar-item) {
+    cursor: pointer;
+}
+
+/* Content offset */
+.content-with-sidebar {
+    margin-left: var(--sidebar-collapsed);
+    transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: calc(100vh - var(--navbar-height));
+}
+
+.sidebar:hover~.content-with-sidebar,
+.sidebar:hover~#mainNavbar,
+.sidebar:hover~footer {
+    margin-left: var(--sidebar-width);
+}
+
+/* ==========================================
+   5. BUTTONS
+   ========================================== */
+.btn {
+    font-family: var(--font-body);
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    padding: 0.6rem 1.5rem;
+    font-size: 0.9rem;
+    border: none;
+    transition: var(--transition-spring);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    letter-spacing: 0.2px;
+}
+
+/* Ripple effect */
+.btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0);
+    transition: background 0.3s ease;
+    border-radius: inherit;
+}
+
+.btn:hover::after {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-brand);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(255, 107, 53, 0.35);
+    color: white;
+    background: linear-gradient(135deg, #e55a24 0%, #ff7a3f 100%);
+}
+
+.btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-200);
+    color: var(--gray-800);
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: var(--gradient-success);
+    color: white;
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    color: white;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+}
+
+.btn-outline-primary {
+    border: 1.5px solid var(--brand-primary);
+    color: var(--brand-primary);
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: var(--brand-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-brand);
+}
+
+.btn-outline-secondary {
+    border: 1.5px solid var(--gray-300);
+    color: var(--gray-600);
+    background: transparent;
+}
+
+.btn-outline-secondary:hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
+    transform: translateY(-1px);
+}
+
+.btn-light {
+    background: white;
+    color: var(--gray-800);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-light:hover {
+    background: var(--cream);
+    color: var(--brand-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-outline-light {
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    color: white;
+    background: transparent;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: white;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-sm {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+}
+
+.btn-lg {
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================
+   6. CARDS
+   ========================================== */
+.card {
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: rgba(255, 107, 53, 0.15);
+}
+
+.card-header {
+    background: white;
+    border-bottom: 1px solid var(--gray-100);
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.card-header.gradient-header {
+    background: var(--gradient-primary);
+    color: white;
+    border-bottom: none;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-footer {
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-100);
+    padding: 1rem 1.5rem;
+}
+
+/* ==========================================
+   7. STAT CARDS (Dashboard KPIs)
+   ========================================== */
+.stat-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-5px);
+}
+
+.stat-card:hover::after {
+    transform: scaleX(1);
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.stat-icon.orange {
+    background: rgba(255, 107, 53, 0.12);
+    color: var(--brand-primary);
+}
+
+.stat-icon.teal {
+    background: rgba(15, 155, 142, 0.12);
+    color: var(--brand-secondary);
+}
+
+.stat-icon.success {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.stat-icon.danger {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.stat-icon.warning {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.stat-icon.info {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.stat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+    letter-spacing: -1px;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--gray-500);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-change {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+}
+
+.stat-change.up {
+    color: var(--success);
+    background: var(--success-light);
+}
+
+.stat-change.down {
+    color: var(--danger);
+    background: var(--danger-light);
+}
+
+/* ==========================================
+   8. FOOD ITEM CARDS (Menu)
+   ========================================== */
+.food-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: var(--transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.food-card:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-6px);
+    border-color: rgba(255, 107, 53, 0.2);
+}
+
+.food-card-image {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, var(--cream-dark), var(--gray-100));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.food-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.food-card-image .food-emoji {
+    font-size: 4rem;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    transition: var(--transition);
+}
+
+.food-card:hover .food-emoji {
+    transform: scale(1.15);
+}
+
+.food-type-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.food-type-badge.veg {
+    border-color: #22c55e;
+    background: white;
+}
+
+.food-type-badge.veg::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.food-type-badge.non-veg {
+    border-color: #ef4444;
+    background: white;
+}
+
+.food-type-badge.non-veg::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+}
+
+.food-card-body {
+    padding: 1rem 1.1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.food-card-category {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.4rem;
+}
+
+.food-card-name {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--gray-900);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+}
+
+.food-card-desc {
+    font-size: 0.82rem;
+    color: var(--gray-500);
+    line-height: 1.5;
+    flex: 1;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.food-card-footer {
+    padding: 0.8rem 1.1rem;
+    border-top: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--gray-50);
+}
+
+.food-price {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--gray-900);
+}
+
+.food-price span {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--gray-500);
+    margin-right: 1px;
+}
+
+/* ==========================================
+   9. FORMS
+   ========================================== */
+.form-control,
+.form-select {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 0.7rem 1rem;
+    color: var(--gray-800);
+    background: white;
+    transition: var(--transition-fast);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+    outline: none;
+    background: white;
+}
+
+.form-control::placeholder {
+    color: var(--gray-400);
+}
+
+.form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+}
+
+.form-text {
+    font-size: 0.78rem;
+    color: var(--gray-400);
+}
+
+.input-group-text {
+    border: 1.5px solid var(--gray-200);
+    background: var(--gray-50);
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+/* Floating label style */
+.form-floating>.form-control {
+    padding: 1.2rem 1rem 0.5rem;
+}
+
+.form-floating>label {
+    color: var(--gray-400);
+    font-size: 0.85rem;
+}
+
+/* ==========================================
+   10. TABLES
+   ========================================== */
+.table {
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    background: white;
+}
+
+.table thead th {
+    background: var(--gray-50);
+    color: var(--gray-600);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 2px solid var(--gray-200);
+    padding: 0.9rem 1.2rem;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 0.9rem 1.2rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-700);
+    transition: background 0.15s ease;
+}
+
+.table-hover tbody tr:hover td {
+    background: rgba(255, 107, 53, 0.03);
+}
+
+.table-responsive {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-100);
+}
+
+/* ==========================================
+   11. BADGES
+   ========================================== */
+.badge {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.72rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.bg-success {
+    background: var(--gradient-success) !important;
+}
+
+.bg-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+}
+
+.bg-info {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+}
+
+.bg-primary {
+    background: var(--gradient-primary) !important;
+}
+
+.bg-secondary {
+    background: linear-gradient(135deg, #6b7280, #4b5563) !important;
+}
+
+/* Status badges */
+.status-pending {
+    background: var(--warning-light);
+    color: #92400e;
+}
+
+.status-preparing {
+    background: var(--info-light);
+    color: #1e40af;
+}
+
+.status-ready {
+    background: var(--success-light);
+    color: #14532d;
+}
+
+.status-completed {
+    background: rgba(100, 100, 100, 0.1);
+    color: var(--gray-600);
+}
+
+.status-cancelled {
+    background: var(--danger-light);
+    color: #7f1d1d;
+}
+
+/* ==========================================
+   12. ALERTS
+   ========================================== */
+.alert {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: var(--success-light);
+    color: #14532d;
+    border-left-color: var(--success);
+}
+
+.alert-danger {
+    background: var(--danger-light);
+    color: #7f1d1d;
+    border-left-color: var(--danger);
+}
+
+.alert-warning {
+    background: var(--warning-light);
+    color: #78350f;
+    border-left-color: var(--warning);
+}
+
+.alert-info {
+    background: var(--info-light);
+    color: #1e3a5f;
+    border-left-color: var(--info);
+}
+
+.alert-primary {
+    background: rgba(255, 107, 53, 0.1);
+    color: #7c2d12;
+    border-left-color: var(--brand-primary);
+}
+
+.alert .btn-close {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   13. HERO SECTION (Index)
+   ========================================== */
+.hero-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--brand-dark);
+    color: white;
+}
+
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.45;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-hero-overlay);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 4rem 0;
+}
+
+.hero-section h1 {
+    color: white;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+}
+
+.hero-section .hero-desc {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.7;
+    max-width: 560px;
+}
+
+.hero-highlight {
+    color: var(--brand-primary);
+}
+
+/* ==========================================
+   14. PAGE HEADERS (Dashboard / Section)
+   ========================================== */
+.page-header {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.page-header-title {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.page-header-subtitle {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+    margin: 0.25rem 0 0;
+}
+
+/* Welcome banner */
+.welcome-banner {
+    background: var(--gradient-dark);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -5%;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(255, 107, 53, 0.12);
+    pointer-events: none;
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    right: 15%;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(15, 155, 142, 0.1);
+    pointer-events: none;
+}
+
+.welcome-banner h2 {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+}
+
+.welcome-banner p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* ==========================================
+   15. SECTION HEADERS
+   ========================================== */
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.section-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-title::before {
+    content: '';
+    width: 4px;
+    height: 1.2em;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   16. ORDER STATUS STEPPER
+   ========================================== */
+.order-stepper {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    padding: 1.5rem;
+    overflow-x: auto;
+}
+
+.order-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 80px;
+}
+
+.order-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: calc(50% + 20px);
+    width: calc(100% - 40px);
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transition: background 0.4s ease;
+}
+
+.order-step.completed:not(:last-child)::after {
+    background: var(--success);
+}
+
+.order-step .step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-300);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    position: relative;
+    z-index: 1;
+    transition: var(--transition);
+    color: var(--gray-400);
+}
+
+.order-step.completed .step-icon {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+}
+
+.order-step.active .step-icon {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.2);
+    animation: stepPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes stepPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(255, 107, 53, 0.1);
+    }
+}
+
+.order-step .step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    margin-top: 0.5rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.order-step.completed .step-label,
+.order-step.active .step-label {
+    color: var(--gray-800);
+}
+
+/* ==========================================
+   17. CATEGORY FILTER TABS
+   ========================================== */
+.category-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    margin-bottom: 1.5rem;
+}
+
+.category-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.category-tab {
+    flex-shrink: 0;
+    padding: 0.45rem 1.1rem;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-200);
+    background: white;
+    color: var(--gray-600);
+    transition: var(--transition-fast);
+    white-space: nowrap;
+}
+
+.category-tab:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    background: rgba(255, 107, 53, 0.06);
+}
+
+.category-tab.active {
+    background: var(--gradient-primary);
+    color: white;
+    border-color: transparent;
+    box-shadow: var(--shadow-brand);
+}
+
+/* ==========================================
+   18. QUICK ACTION CARDS
+   ========================================== */
+.quick-action-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-spring);
+    cursor: pointer;
+    display: block;
+    text-decoration: none !important;
+    height: 100%;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-xl);
+    border-color: rgba(255, 107, 53, 0.2);
+    color: inherit;
+}
+
+.quick-action-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin: 0 auto 1rem;
+    transition: var(--transition-spring);
+}
+
+.quick-action-card:hover .quick-action-icon {
+    transform: scale(1.15);
+}
+
+.quick-action-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--gray-900);
+    margin-bottom: 0.3rem;
+}
+
+.quick-action-desc {
+    font-size: 0.78rem;
+    color: var(--gray-400);
+}
+
+/* ==========================================
+   19. EMPTY STATES
+   ========================================== */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--gray-400);
+}
+
+.empty-state .empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: grayscale(0.3);
+}
+
+.empty-state h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--gray-600);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    font-size: 0.875rem;
+    color: var(--gray-400);
+    margin-bottom: 1.5rem;
+}
+
+/* ==========================================
+   20. SCROLL ANIMATIONS
+   ========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-delay-1 {
+    transition-delay: 0.1s;
+}
+
+.reveal-delay-2 {
+    transition-delay: 0.2s;
+}
+
+.reveal-delay-3 {
+    transition-delay: 0.3s;
+}
+
+.reveal-delay-4 {
+    transition-delay: 0.4s;
+}
+
+.reveal-delay-5 {
+    transition-delay: 0.5s;
+}
+
+/* Slide variants */
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.reveal-right {
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ==========================================
+   21. KEYFRAME ANIMATIONS
+   ========================================== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes countUp {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Animation utilities */
+.animate-fade-up {
+    animation: fadeInUp 0.6s ease both;
+}
+
+.animate-fade-left {
+    animation: fadeInLeft 0.6s ease both;
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.4s ease both;
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Staggered children */
+.stagger-children>*:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.stagger-children>*:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.stagger-children>*:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.stagger-children>*:nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+.stagger-children>*:nth-child(5) {
+    animation-delay: 0.4s;
+}
+
+.stagger-children>*:nth-child(6) {
+    animation-delay: 0.5s;
+}
+
+/* ==========================================
+   22. FLOATING CHAT BUTTON
+   ========================================== */
+.floating-chat-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 56px;
+    height: 56px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    box-shadow: var(--shadow-brand);
+    z-index: 1000;
+    transition: var(--transition-spring);
+    text-decoration: none;
+}
+
+.floating-chat-btn:hover {
+    transform: scale(1.12) translateY(-3px);
+    box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+    color: white;
+}
+
+.floating-chat-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    animation: ripplePulse 2s ease-in-out infinite;
+}
+
+@keyframes ripplePulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* ==========================================
+   23. FOOTER
+   ========================================== */
+.footer {
+    background: var(--gradient-dark);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 2.5rem 0 2rem;
+    margin-top: 4rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.footer h5,
+.footer h6 {
+    color: white;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.footer a {
+    color: rgba(255, 255, 255, 0.6);
+    transition: var(--transition-fast);
+}
+
+.footer a:hover {
+    color: var(--brand-primary);
+}
+
+.footer-brand {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.footer-brand .brand-dot {
+    color: var(--brand-primary);
+}
+
+.footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-sm);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+    transition: var(--transition-fast);
+}
+
+.footer-social a:hover {
+    background: var(--brand-primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   24. UTILITY CLASSES
+   ========================================== */
+.text-brand {
+    color: var(--brand-primary) !important;
+}
+
+.text-teal {
+    color: var(--brand-secondary) !important;
+}
+
+.text-muted {
+    color: var(--gray-500) !important;
+}
+
+.bg-cream {
+    background: var(--cream) !important;
+}
+
+.bg-brand {
+    background: var(--brand-primary) !important;
+}
+
+.rounded-xl {
+    border-radius: var(--radius-xl) !important;
+}
+
+.rounded-2xl {
+    border-radius: var(--radius-2xl) !important;
+}
+
+.rounded-full {
+    border-radius: var(--radius-full) !important;
+}
+
+.shadow-brand {
+    box-shadow: var(--shadow-brand) !important;
+}
+
+.fw-800 {
+    font-weight: 800 !important;
+}
+
+.fw-900 {
+    font-weight: 900 !important;
+}
+
+.gradient-text {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hover-lift {
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-lg);
+}
+
+/* Shimmer loading effect */
+.skeleton {
+    background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%);
+    background-size: 200% auto;
+    animation: shimmer 1.5s linear infinite;
+    border-radius: var(--radius-sm);
+}
+
+/* ==========================================
+   25. DARK MODE
+   ========================================== */
+body.dark-mode {
+    --cream: #111118;
+    --cream-dark: #1a1a24;
+    --white: #1e1e28;
+    --gray-50: #1e1e28;
+    --gray-100: #2a2a35;
+    --gray-200: #3a3a46;
+    --gray-800: #e0e0e8;
+    --gray-900: #f0f0f8;
+    background-color: #111118;
+}
+
+body.dark-mode .navbar {
+    background: rgba(17, 17, 24, 0.97) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+body.dark-mode .card,
+body.dark-mode .food-card,
+body.dark-mode .stat-card,
+body.dark-mode .quick-action-card,
+body.dark-mode .page-header {
+    background: #1e1e28;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .card-header {
+    background: #1e1e28;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background: #2a2a35;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e0e0e8;
+}
+
+body.dark-mode .table thead th {
+    background: #2a2a35;
+    color: #a0a0b0;
+}
+
+body.dark-mode .table tbody td {
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+    color: #c0c0d0;
+}
+
+body.dark-mode .dropdown-menu {
+    background: #1e1e28;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .dropdown-item {
+    color: #c0c0d0;
+}
+
+body.dark-mode .dropdown-item:hover {
+    background: rgba(255, 107, 53, 0.1);
+}
+
+/* ==========================================
+   26. COMPONENTS — Page Shell
+   ========================================== */
+
+/* Welcome Banner */
+.welcome-banner {
+    background: var(--gradient-dark);
+    border-radius: var(--radius-xl);
+    padding: 2rem 2.25rem;
+    color: white;
+    margin-bottom: 1.75rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 107, 53, 0.12);
+    pointer-events: none;
+}
+
+.welcome-banner h2 {
+    color: white;
+    font-size: 1.7rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-banner p {
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-banner .btn {
+    position: relative;
+    z-index: 1;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.page-header-title {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.page-header-subtitle {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    margin: 0.2rem 0 0;
+}
+
+/* Section Header */
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    letter-spacing: -0.25px;
+}
+
+/* ==========================================
+   27. COMPONENTS — Stat Cards (New Style)
+   ========================================== */
+.stat-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+    text-decoration: none;
+    color: inherit;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.stat-icon.orange {
+    background: rgba(255, 107, 53, 0.12);
+    color: var(--brand-primary);
+}
+
+.stat-icon.success {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.stat-icon.info {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.stat-icon.warning {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.stat-icon.danger {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.stat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gray-900);
+    line-height: 1;
+    letter-spacing: -1px;
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0.2rem;
+}
+
+/* ==========================================
+   28. COMPONENTS — Quick Action Cards
+   ========================================== */
+.quick-action-card {
+    display: block;
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition-spring);
+    text-decoration: none;
+    color: var(--gray-800);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    color: var(--gray-900);
+}
+
+.quick-action-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 0.6rem;
+}
+
+.quick-action-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--gray-900);
+    margin-bottom: 0.15rem;
+}
+
+.quick-action-desc {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+}
+
+/* ==========================================
+   29. COMPONENTS — Food Cards
+   ========================================== */
+.food-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition-spring);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.food-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.food-card-image {
+    width: 100%;
+    height: 170px;
+    background: linear-gradient(135deg, var(--gray-100) 0%, var(--cream-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.food-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.food-card:hover .food-card-image img {
+    transform: scale(1.06);
+}
+
+.food-emoji {
+    font-size: 3rem;
+    line-height: 1;
+    transition: var(--transition-spring);
+}
+
+.food-card:hover .food-emoji {
+    transform: scale(1.15);
+}
+
+.food-type-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1.5px solid currentColor;
+}
+
+.food-type-badge.veg {
+    background: var(--success-light);
+    border-color: var(--success);
+}
+
+.food-type-badge.veg::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    margin: 3px auto;
+}
+
+.food-type-badge.non-veg {
+    background: var(--danger-light);
+    border-color: var(--danger);
+}
+
+.food-type-badge.non-veg::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--danger);
+    margin: 3px auto;
+}
+
+.food-card-body {
+    padding: 0.85rem 1rem 0.5rem;
+    flex: 1;
+}
+
+.food-card-category {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--brand-primary);
+    margin-bottom: 0.3rem;
+}
+
+.food-card-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--gray-900);
+    margin-bottom: 0.3rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.food-card-desc {
+    font-size: 0.78rem;
+    color: var(--gray-400);
+    margin: 0;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.food-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--gray-100);
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+}
+
+.food-price {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--gray-900);
+    flex-shrink: 0;
+}
+
+.food-price span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+}
+
+/* ==========================================
+   30. COMPONENTS — Order Stepper
+   ========================================== */
+.order-stepper {
+    display: flex;
+    align-items: flex-start;
+    padding: 2rem 1.5rem;
+    gap: 0;
+}
+
+.order-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+
+.order-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 22px;
+    left: calc(50% + 20px);
+    right: calc(-50% + 20px);
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transition: var(--transition);
+}
+
+.order-step.completed:not(:last-child)::after,
+.order-step.active:not(:last-child)::after {
+    background: var(--gradient-primary);
+}
+
+.step-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-200);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--gray-300);
+    margin-bottom: 0.6rem;
+    position: relative;
+    z-index: 1;
+    transition: var(--transition-spring);
+}
+
+.order-step.completed .step-icon {
+    background: var(--gradient-primary);
+    border-color: var(--brand-primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.35);
+    transform: scale(1.05);
+}
+
+.order-step.active .step-icon {
+    background: var(--gradient-primary);
+    border-color: var(--brand-primary);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.45);
+    transform: scale(1.15);
+    animation: pulse-step 2s infinite;
+}
+
+@keyframes pulse-step {
+
+    0%,
+    100% {
+        box-shadow: 0 4px 20px rgba(255, 107, 53, 0.45);
+    }
+
+    50% {
+        box-shadow: 0 4px 30px rgba(255, 107, 53, 0.7);
+    }
+}
+
+.step-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-400);
+    line-height: 1.3;
+    max-width: 80px;
+}
+
+.order-step.completed .step-label,
+.order-step.active .step-label {
+    color: var(--gray-900);
+}
+
+/* ==========================================
+   31. COMPONENTS — Empty State
+   ========================================== */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--gray-500);
+}
+
+.empty-icon {
+    display: block;
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    line-height: 1;
+    animation: float 4s ease-in-out infinite;
+}
+
+.empty-state h4 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    font-size: 0.875rem;
+    color: var(--gray-400);
+    margin-bottom: 1.5rem;
+}
+
+/* ==========================================
+   32. COMPONENTS — Status Badges
+   ========================================== */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+}
+
+.status-pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.status-preparing {
+    background: var(--info-light);
+    color: #1d4ed8;
+    border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.status-ready {
+    background: var(--success-light);
+    color: #15803d;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.status-completed {
+    background: rgba(15, 155, 142, 0.1);
+    color: var(--brand-secondary);
+    border: 1px solid rgba(15, 155, 142, 0.2);
+}
+
+.status-cancelled {
+    background: var(--danger-light);
+    color: #b91c1c;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* ==========================================
+   33. COMPONENTS — Utilities
+   ========================================== */
+
+/* Icon-only button */
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+}
+
+/* Floating Chat Button */
+.floating-chat-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: var(--shadow-brand);
+    z-index: 999;
+    transition: var(--transition-spring);
+    text-decoration: none;
+}
+
+.floating-chat-btn:hover {
+    transform: scale(1.1) translateY(-3px);
+    color: white;
+    box-shadow: 0 12px 32px rgba(255, 107, 53, 0.45);
+}
+
+/* Brand text color */
+.text-brand {
+    color: var(--brand-primary) !important;
+}
+
+.fw-600 {
+    font-weight: 600 !important;
+}
+
+/* Animate scale in */
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Stagger children reveal */
+.stagger-children>* {
+    animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.stagger-children>*:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.stagger-children>*:nth-child(2) {
+    animation-delay: 0.10s;
+}
+
+.stagger-children>*:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.stagger-children>*:nth-child(4) {
+    animation-delay: 0.20s;
+}
+
+.stagger-children>*:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.stagger-children>*:nth-child(6) {
+    animation-delay: 0.30s;
+}
+
+.stagger-children>*:nth-child(7) {
+    animation-delay: 0.35s;
+}
+
+.stagger-children>*:nth-child(8) {
+    animation-delay: 0.40s;
+}
+
+/* Reveal delay helpers */
+.reveal-delay-1 {
+    transition-delay: 0.1s;
+}
+
+.reveal-delay-2 {
+    transition-delay: 0.2s;
+}
+
+.reveal-delay-3 {
+    transition-delay: 0.3s;
+}
+
+.reveal-delay-4 {
+    transition-delay: 0.4s;
+}
+
+/* ==========================================
+   34. COMPONENTS — Tables (enhanced)
+   ========================================== */
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table th {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gray-400);
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-hover tbody tr:hover {
+    background: rgba(255, 107, 53, 0.025);
+}
+
+/* Card header */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--gray-800);
+    background: white;
+    border-bottom: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.card-header .badge.ms-auto {
+    margin-left: auto !important;
+}
+
+.text-brand,
+.bi {
+    font-size: inherit;
+}
+
+/* ==========================================
+   35. RESPONSIVE
+   ========================================== */
+@media (max-width: 991px) {
+    .sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width);
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .content-with-sidebar {
+        margin-left: 0 !important;
+    }
+
+    #mainNavbar {
+        margin-left: 0 !important;
+    }
+
+    footer {
+        margin-left: 0 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2.4rem;
+        letter-spacing: -1px;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+    }
+
+    .page-header {
+        padding: 1.25rem;
+    }
+
+    .page-header-title {
+        font-size: 1.3rem;
+    }
+
+    .welcome-banner {
+        padding: 1.5rem;
+    }
+
+    .welcome-banner h2 {
+        font-size: 1.4rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .food-card-image {
+        height: 140px;
+    }
+
+    .btn-lg {
+        padding: 0.7rem 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .food-price {
+        font-size: 1rem;
+    }
+
+    .category-tabs {
+        gap: 0.35rem;
+    }
+
+    .category-tab {
+        padding: 0.35rem 0.85rem;
+        font-size: 0.8rem;
+    }
+
+    .order-stepper {
+        gap: 0;
+        padding: 1rem;
+    }
+
+    .floating-chat-btn {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 50px;
+        height: 50px;
+    }
+}

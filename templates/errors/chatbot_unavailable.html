@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot Unavailable{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <i class="bi bi-robot text-muted" style="font-size: 5rem;"></i>
+            <h2 class="mt-4">AI Chatbot Unavailable</h2>
+            <p class="text-muted">The AI chatbot service is currently not configured.</p>
+            <p class="text-muted">Please contact your system administrator to enable this feature.</p>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-house-door"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

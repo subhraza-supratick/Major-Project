@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block title %}FoodBridge — Smart Corporate Canteen{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: var(--brand-dark);
+    }
+
+    /* Particle dots */
+    .hero-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 1.5px);
+        background-size: 32px 32px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    /* Features section */
+    .features-section {
+        background: var(--cream);
+        padding: 6rem 0;
+    }
+
+    .feature-icon-wrap {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.25rem;
+        transition: var(--transition-spring);
+    }
+
+    .feature-card:hover .feature-icon-wrap {
+        transform: scale(1.12) translateY(-4px);
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        height: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .feature-card:hover {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-6px);
+    }
+
+    .feature-card h5 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+        font-size: 0.88rem;
+        color: var(--gray-500);
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Ecosystem section */
+    .eco-section {
+        background: var(--brand-dark-2);
+        padding: 6rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .eco-section::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: rgba(255, 107, 53, 0.06);
+        pointer-events: none;
+    }
+
+    .eco-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-xl);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .eco-card:hover {
+        background: rgba(255, 107, 53, 0.1);
+        border-color: rgba(255, 107, 53, 0.3);
+        transform: translateY(-6px);
+    }
+
+    .eco-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .eco-card h5 {
+        color: white;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .eco-card p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    /* CTA section */
+    .cta-section {
+        background: var(--cream);
+        padding: 6rem 0;
+        text-align: center;
+    }
+
+    .cta-pill {
+        display: inline-block;
+        background: rgba(255, 107, 53, 0.12);
+        color: var(--brand-primary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 0.4rem 1rem;
+        border-radius: var(--radius-full);
+        margin-bottom: 1.25rem;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 1.5rem 0;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 0 1rem;
+    }
+
+    .stat-item .num {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--brand-primary);
+        line-height: 1;
+        margin-bottom: 0.2rem;
+    }
+
+    .stat-item .lbl {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .divider-dot {
+        width: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        align-self: stretch;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ======================================
+     HERO SECTION
+     ====================================== -->
+<section class="hero-section">
+    <!-- Background video -->
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='videos/landing.mp4') }}" type="video/mp4">
+    </video>
+
+    <!-- Overlays -->
+    <div class="hero-overlay"></div>
+    <div class="hero-dots"></div>
+
+    <div class="container hero-content">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-7">
+                <!-- Badge -->
+                <div class="animate-fade-up" style="animation-delay:0s;">
+                    <span
+                        style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,107,53,0.2);border:1px solid rgba(255,107,53,0.4);color:#ffa97a;padding:0.4rem 1rem;border-radius:var(--radius-full);font-size:0.78rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:1.5rem;">
+                        <span
+                            style="width:6px;height:6px;border-radius:50%;background:var(--brand-primary);display:inline-block;animation:stepPulse 1.5s ease-in-out infinite;"></span>
+                        Smart Canteen Platform
+                    </span>
+                </div>
+
+                <h1 class="animate-fade-up" style="animation-delay:0.1s;">
+                    Food that fuels<br>
+                    <span class="hero-highlight">great workdays</span>
+                </h1>
+
+                <p class="hero-desc mt-4 animate-fade-up" style="animation-delay:0.2s;">
+                    FoodBridge connects employees, canteen providers, and food vendors in a seamless multi-role platform
+                    — complete with AI recommendations and real-time order tracking.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-5 animate-fade-up" style="animation-delay:0.3s;">
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-rocket-takeoff"></i>Get Started Free
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i>Login
+                    </a>
+                    {% else %}
+                    <h4 class="text-white mb-3" style="font-weight:700;">Welcome back, {{ current_user.name }}! 👋</h4>
+                    <div class="d-flex gap-3 flex-wrap">
+                        {% if current_user.role == 'user' %}
+                        <a href="{{ url_for('user.menu') }}" class="btn btn-primary btn-lg"><i
+                                class="bi bi-grid-3x3-gap"></i>Browse Menu</a>
+                        <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-light btn-lg"><i
+                                class="bi bi-speedometer2"></i>Dashboard</a>
+                        {% elif current_user.role == 'provider' %}
+                        <a href="{{ url_for('provider.dashboard') }}" class="btn btn-primary btn-lg"><i
+                                class="bi bi-shop"></i>Provider Hub</a>
+                        {% elif current_user.role == 'vendor' %}
+                        <a href="{{ url_for('vendor.dashboard') }}" class="btn btn-primary btn-lg"><i
+                                class="bi bi-truck"></i>Vendor Central</a>
+                        {% elif current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg"><i
+                                class="bi bi-gear"></i>Admin Dashboard</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats bar at bottom of hero -->
+    <div class="stats-bar" style="position:absolute;bottom:0;left:0;right:0;z-index:2;">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-center gap-0">
+                <div class="stat-item">
+                    <div class="num">4</div>
+                    <div class="lbl">User Roles</div>
+                </div>
+                <div class="divider-dot mx-3"></div>
+                <div class="stat-item">
+                    <div class="num">6</div>
+                    <div class="lbl">ML Models</div>
+                </div>
+                <div class="divider-dot mx-3"></div>
+                <div class="stat-item">
+                    <div class="num">100%</div>
+                    <div class="lbl">Company Isolated</div>
+                </div>
+                <div class="divider-dot mx-3"></div>
+                <div class="stat-item">
+                    <div class="num">AI</div>
+                    <div class="lbl">Powered Insights</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================
+     FEATURES SECTION
+     ====================================== -->
+<section class="features-section">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <span class="cta-pill">Features</span>
+            <h2 style="font-size:2.5rem;font-weight:800;color:var(--gray-900);letter-spacing:-1px;">
+                Everything your canteen needs
+            </h2>
+            <p style="color:var(--gray-500);font-size:1rem;max-width:520px;margin:0.75rem auto 0;">
+                Built for corporate environments — from ordering to delivery to analytics.
+            </p>
+        </div>
+
+        <div class="row g-4 stagger-children">
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap" style="background:rgba(255,107,53,0.12);color:var(--brand-primary);">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h5>AI Recommendations</h5>
+                    <p>Personalized food suggestions based on your taste and order history using machine learning.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap"
+                        style="background:rgba(15,155,142,0.12);color:var(--brand-secondary);">
+                        <i class="bi bi-qr-code-scan"></i>
+                    </div>
+                    <h5>QR Token Orders</h5>
+                    <p>Instant digital order tokens with QR code for contactless pickup at the canteen.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-3">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap" style="background:rgba(59,130,246,0.12);color:var(--info);">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5>Demand Forecasting</h5>
+                    <p>Predict food demand with ML-powered forecasts so providers never under or over-prepare.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap" style="background:rgba(34,197,94,0.12);color:var(--success);">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>Company Isolation</h5>
+                    <p>100% data separation between companies — employees only see their own company's canteen.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap" style="background:rgba(245,158,11,0.12);color:var(--warning);">
+                        <i class="bi bi-currency-rupee"></i>
+                    </div>
+                    <h5>UPI Payments</h5>
+                    <p>Seamless UPI payment workflow for vendor bulk orders with screenshot verification.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal reveal-delay-3">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                    <h5>AI Chatbot</h5>
+                    <p>Google Gemini-powered food assistant to help employees navigate the menu and make choices.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================
+     MULTI-ROLE ECOSYSTEM
+     ====================================== -->
+<section class="eco-section">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <span
+                style="display:inline-block;background:rgba(255,107,53,0.15);color:#ffa97a;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:0.4rem 1rem;border-radius:var(--radius-full);margin-bottom:1rem;">Multi-Role
+                Platform</span>
+            <h2 style="font-size:2.5rem;font-weight:800;color:white;letter-spacing:-1px;">One platform, four roles</h2>
+            <p style="color:rgba(255,255,255,0.5);font-size:1rem;max-width:480px;margin:0.75rem auto 0;">
+                Every stakeholder in the food chain has their own tailored experience.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 reveal reveal-delay-1">
+                <div class="eco-card">
+                    <span class="eco-icon">👨‍💼</span>
+                    <h5>Employee</h5>
+                    <p>Browse menus, place orders, track real-time status, get AI recommendations.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 reveal reveal-delay-2">
+                <div class="eco-card">
+                    <span class="eco-icon">🍳</span>
+                    <h5>Provider</h5>
+                    <p>Manage canteen menu, process orders, order bulk items from vendors.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 reveal reveal-delay-3">
+                <div class="eco-card">
+                    <span class="eco-icon">🚛</span>
+                    <h5>Vendor</h5>
+                    <p>List bulk food items, receive provider orders, track deliveries and analytics.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 reveal reveal-delay-4">
+                <div class="eco-card">
+                    <span class="eco-icon">📊</span>
+                    <h5>Admin</h5>
+                    <p>Manage company users, view reports, access ML analytics dashboards.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================
+     CALL TO ACTION
+     ====================================== -->
+{% if not current_user.is_authenticated %}
+<section class="cta-section">
+    <div class="container">
+        <div class="reveal" style="max-width:580px;margin:0 auto;">
+            <span class="cta-pill">Get Started Today</span>
+            <h2
+                style="font-size:2.75rem;font-weight:900;color:var(--gray-900);letter-spacing:-1.5px;margin-bottom:1rem;">
+                Ready to transform your canteen?
+            </h2>
+            <p style="color:var(--gray-500);font-size:1rem;margin-bottom:2rem;line-height:1.7;">
+                Join employees, providers and vendors already using FoodBridge for a smarter lunch experience.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-rocket-takeoff"></i>Start For Free
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i>Login
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

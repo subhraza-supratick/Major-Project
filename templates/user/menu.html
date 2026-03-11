@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Menu — FoodBridge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-bar {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 1.25rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+        flex: 1;
+        min-width: 180px;
+        position: relative;
+    }
+
+    .search-input-wrap i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        pointer-events: none;
+    }
+
+    .search-input-wrap .form-control {
+        padding-left: 2.5rem;
+        border-radius: var(--radius-full);
+        background: var(--gray-50);
+    }
+
+    .pagination .page-link {
+        border: none;
+        border-radius: var(--radius-sm) !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--gray-600);
+        margin: 0 2px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-brand);
+    }
+
+    .pagination .page-link:hover {
+        background: var(--gray-100);
+        color: var(--brand-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Page header -->
+    <div class="page-header reveal">
+        <div>
+            <h1 class="page-header-title">🍽️ Our Menu</h1>
+            <p class="page-header-subtitle">
+                {% if current_user.company_name and current_user.city %}
+                <i class="bi bi-building me-1 text-brand"></i>
+                {{ current_user.company_name }} · {{ current_user.city }}
+                {% if current_providers %}
+                · <span class="text-brand fw-600">{{ current_providers|length }} canteen{{ 's' if
+                    current_providers|length != 1 else '' }}</span>
+                {% endif %}
+                {% else %}
+                Browse what's available today
+                {% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('user.cart') }}" class="btn btn-outline-primary">
+            <i class="bi bi-cart3"></i>
+            {% if session.cart and session.cart|length > 0 %}
+            Cart ({{ session.cart|length }})
+            {% else %}
+            View Cart
+            {% endif %}
+        </a>
+    </div>
+
+    <!-- Filter bar -->
+    <form method="GET" action="{{ url_for('user.menu') }}" class="filter-bar reveal">
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" class="form-control" placeholder="Search items..."
+                value="{{ search_query or '' }}">
+        </div>
+
+        <!-- Category tabs -->
+        <div class="category-tabs flex-nowrap" style="margin-bottom:0;">
+            <a href="{{ url_for('user.menu') }}"
+                class="category-tab {% if not current_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('user.menu', category=cat, search=search_query) }}"
+                class="category-tab {% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="flex-shrink:0;">
+            <i class="bi bi-funnel"></i>Filter
+        </button>
+        {% if search_query or current_category %}
+        <a href="{{ url_for('user.menu') }}" class="btn btn-outline-secondary" style="flex-shrink:0;">
+            <i class="bi bi-x"></i>Clear
+        </a>
+        {% endif %}
+    </form>
+
+    <!-- Grid -->
+    {% if menu_items %}
+    <div class="row g-4 stagger-children">
+        {% for item in menu_items %}
+        <div class="col-6 col-md-4 col-lg-3 reveal reveal-delay-{{ (loop.index0 % 4) + 1 }}">
+            <div class="food-card">
+                <div class="food-card-image">
+                    {% if item.image_url %}
+                    <img src="{{ url_for('static', filename=item.image_url.replace('static/', '')) }}"
+                        alt="{{ item.name }}">
+                    {% else %}
+                    <span class="food-emoji">
+                        {% if item.category|lower == 'breakfast' %}🍳
+                        {% elif item.category|lower in ['lunch', 'dinner'] %}🍱
+                        {% elif item.category|lower == 'snacks' %}🍿
+                        {% elif item.category|lower == 'beverages' %}☕
+                        {% elif item.category|lower == 'desserts' %}🍰
+                        {% elif item.category|lower == 'biryani' %}🍛
+                        {% elif item.category|lower in ['pizza', 'fast food'] %}🍕
+                        {% elif item.category|lower == 'salads' %}🥗
+                        {% else %}🍽️{% endif %}
+                    </span>
+                    {% endif %}
+                    {% if item.food_type %}
+                    <div class="food-type-badge {{ 'veg' if item.food_type == 'veg' else 'non-veg' }}"></div>
+                    {% endif %}
+                </div>
+                <div class="food-card-body">
+                    <div class="food-card-category">{{ item.category }}</div>
+                    <div class="food-card-name">{{ item.name }}</div>
+                    {% if item.description %}
+                    <p class="food-card-desc">{{ item.description | truncate(60) }}</p>
+                    {% endif %}
+                </div>
+                <div class="food-card-footer">
+                    <div class="food-price"><span>₹</span>{{ "%.0f"|format(item.price) }}</div>
+                    <form method="POST" action="{{ url_for('user.add_to_cart', item_id=item.item_id) }}"
+                        style="display:flex;align-items:center;gap:0.4rem;">
+                        {% if form %}{{ form.hidden_tag() }}{% endif %}
+                        <div
+                            style="display:flex;align-items:center;border:1.5px solid var(--gray-200);border-radius:var(--radius-full);overflow:hidden;">
+                            <button type="button" onclick="changeQty(this, -1)"
+                                style="width:28px;height:28px;border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:1rem;display:flex;align-items:center;justify-content:center;">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="50" readonly
+                                style="width:28px;text-align:center;border:none;outline:none;font-size:0.85rem;font-weight:600;background:none;">
+                            <button type="button" onclick="changeQty(this, 1)"
+                                style="width:28px;height:28px;border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:1rem;display:flex;align-items:center;justify-content:center;">+</button>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary" style="flex-shrink:0;">
+                            <i class="bi bi-cart-plus"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="mt-5 reveal">
+        <ul class="pagination justify-content-center gap-1">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{% if pagination.has_prev %}{{ url_for('user.menu', page=pagination.prev_num, category=current_category, search=search_query) }}{% else %}#{% endif %}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% for page_num in range(1, pagination.pages + 1) %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link"
+                    href="{{ url_for('user.menu', page=page_num, category=current_category, search=search_query) }}">{{
+                    page_num }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{% if pagination.has_next %}{{ url_for('user.menu', page=pagination.next_num, category=current_category, search=search_query) }}{% else %}#{% endif %}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state reveal">
+        <span class="empty-icon">🔍</span>
+        <h4>No items found</h4>
+        <p>Try adjusting your search or category filter</p>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-counterclockwise"></i>Reset Filters
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Floating AI Chat -->
+<a href="{{ url_for('chatbot.chatbot_page') }}" class="floating-chat-btn" title="AI Menu Assistant">
+    <i class="bi bi-robot"></i>
+</a>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeQty(btn, delta) {
+        const input = btn.parentElement.querySelector('input[type="number"]');
+        let val = parseInt(input.value) + delta;
+        if (val < 1) val = 1;
+        if (val > 50) val = 50;
+        input.value = val;
+    }
+</script>
+{% endblock %}

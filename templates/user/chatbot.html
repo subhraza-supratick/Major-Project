@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}AI Menu Assistant - Canteen MS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="chatbot-avatar me-3">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1">AI Menu Assistant</h4>
+                            <p class="text-muted mb-0">Ask me anything about the menu!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Container -->
+            <div class="card chat-container">
+                <div class="card-body p-0">
+                    <!-- Messages Area -->
+                    <div id="chatMessages" class="chat-messages">
+                        <!-- Welcome Message -->
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>Hi {{ current_user.name }}! 👋</p>
+                                <p>I'm your AI menu assistant. I can help you:</p>
+                                <ul>
+                                    <li>Find items by category or price</li>
+                                    <li>Get recommendations based on your preferences</li>
+                                    <li>Answer questions about ingredients</li>
+                                    <li>Suggest meals for dietary needs</li>
+                                </ul>
+                                <p>What would you like to know?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Suggestions -->
+                    <div id="quickSuggestions" class="quick-suggestions">
+                        <button class="suggestion-btn" data-message="Show me breakfast items">
+                            <i class="bi bi-sunrise"></i> Breakfast Items
+                        </button>
+                        <button class="suggestion-btn" data-message="What's under ₹50?">
+                            <i class="bi bi-currency-rupee"></i> Under ₹50
+                        </button>
+                        <button class="suggestion-btn" data-message="Recommend something healthy">
+                            <i class="bi bi-heart-pulse"></i> Healthy Options
+                        </button>
+                        <button class="suggestion-btn" data-message="Show vegetarian options">
+                            <i class="bi bi-leaf"></i> Vegetarian
+                        </button>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="chat-input-area">
+                        <form id="chatForm">
+                            <div class="input-group">
+                                <input 
+                                    type="text" 
+                                    id="userMessage" 
+                                    class="form-control" 
+                                    placeholder="Ask me about the menu..."
+                                    maxlength="500"
+                                    autocomplete="off"
+                                    required
+                                >
+                                <button type="submit" class="btn btn-primary" id="sendBtn">
+                                    <i class="bi bi-send-fill"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">
+                                <span id="charCount">0</span>/500 characters
+                            </small>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <i class="bi bi-shield-check text-success fs-3"></i>
+                            <p class="small mb-0 mt-2">Secure & Private</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="bi bi-lightning-charge text-warning fs-3"></i>
+                            <p class="small mb-0 mt-2">Instant Responses</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="bi bi-clock text-info fs-3"></i>
+                            <p class="small mb-0 mt-2">24/7 Available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

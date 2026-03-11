@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.token_number }} — FoodBridge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .token-card {
+        background: var(--gradient-dark);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .token-card::before {
+        content: '';
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 107, 53, 0.15);
+        pointer-events: none;
+    }
+
+    .token-number-display {
+        font-family: var(--font-heading);
+        font-size: clamp(3.5rem, 8vw, 6rem);
+        font-weight: 900;
+        letter-spacing: -2px;
+        color: var(--brand-primary);
+        line-height: 1;
+        text-shadow: 0 0 40px rgba(255, 107, 53, 0.4);
+        position: relative;
+        z-index: 1;
+    }
+
+    .token-label {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .token-hint {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.55);
+        margin-top: 0.75rem;
+        position: relative;
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="order-status-page" data-order-id="{{ order.order_id }}">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+
+            <!-- Back link -->
+            <a href="{{ url_for('user.my_orders') }}" class="btn btn-sm btn-outline-secondary mb-4">
+                <i class="bi bi-arrow-left"></i>Back to Orders
+            </a>
+
+            <!-- Token display card -->
+            <div class="token-card reveal">
+                <div class="token-label">Your Token Number</div>
+                <div class="token-number-display">#{{ order.token_number }}</div>
+                <div class="token-hint">📍 Show this at the counter to collect your order</div>
+            </div>
+
+            <!-- Order Stepper -->
+            <div class="card mb-4 reveal">
+                <div class="card-header">
+                    <i class="bi bi-activity text-brand"></i>
+                    Order Progress
+                </div>
+                <div class="card-body p-0">
+                    <div class="order-stepper">
+                        {% set steps = [
+                        ('Pending', 'bi-clock', 'Order placed'),
+                        ('Preparing', 'bi-fire', 'Being prepared'),
+                        ('Ready', 'bi-bag-check', 'Ready for pickup'),
+                        ('Completed', 'bi-check2-circle', 'Order collected')
+                        ] %}
+                        {% set status_order = ['Pending', 'Preparing', 'Ready', 'Completed'] %}
+                        {% set current_idx = status_order.index(order.order_status) if order.order_status in
+                        status_order else -1 %}
+                        {% for step_status, step_icon, step_label in steps %}
+                        {% set step_idx = loop.index0 %}
+                        <div
+                            class="order-step {% if step_idx < current_idx %}completed{% elif step_idx == current_idx %}active{% endif %}">
+                            <div class="step-icon">
+                                {% if step_idx < current_idx %} <i class="bi bi-check2"></i>
+                                    {% else %}
+                                    <i class="bi {{ step_icon }}"></i>
+                                    {% endif %}
+                            </div>
+                            <div class="step-label">{{ step_label }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if order.order_status == 'Cancelled' %}
+                    <div class="text-center p-3 pb-4">
+                        <span class="badge status-cancelled fs-6"><i class="bi bi-x-circle"></i> Order Cancelled</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Order details card -->
+            <div class="card mb-4 reveal">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-receipt text-brand"></i>Order Details</span>
+                    <div style="display:flex;gap:0.75rem;font-size:0.8rem;color:var(--gray-400);">
+                        <span><i class="bi bi-calendar3 me-1"></i>{{ order.created_at|datetime }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if order.notes %}
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-sticky me-2"></i>
+                        <strong>Special Instructions:</strong> {{ order.notes }}
+                    </div>
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in order.order_details %}
+                                <tr>
+                                    <td style="font-weight:500;">{{ detail.menu_item.name }}</td>
+                                    <td class="text-center">
+                                        <span
+                                            style="background:var(--gray-100);padding:0.2rem 0.6rem;border-radius:var(--radius-full);font-size:0.85rem;font-weight:600;">
+                                            × {{ detail.quantity }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end" style="color:var(--gray-500);">{{ detail.unit_price|currency }}
+                                    </td>
+                                    <td class="text-end" style="font-weight:600;">{{ detail.subtotal|currency }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top:2px solid var(--gray-200);">
+                                    <th colspan="3"
+                                        style="text-align:right;font-family:var(--font-heading);padding-right:1.2rem;">
+                                        Total</th>
+                                    <th class="text-end"
+                                        style="font-family:var(--font-heading);font-size:1.1rem;color:var(--brand-primary);">
+                                        {{ order.total_amount|currency }}
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-3 justify-content-center reveal">
+                {% if order.is_cancellable %}
+                <form method="POST" action="{{ url_for('user.cancel_order', order_id=order.order_id) }}"
+                    onsubmit="return confirm('Cancel this order?')">
+                    <button class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle"></i>Cancel Order
+                    </button>
+                </form>
+                {% endif %}
+                {% if order.is_completed %}
+                <a href="{{ url_for('user.reorder', order_id=order.order_id) }}" class="btn btn-success">
+                    <i class="bi bi-arrow-repeat"></i>Reorder
+                </a>
+                {% endif %}
+                <a href="{{ url_for('user.menu') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-grid-3x3-gap"></i>Browse Menu
+                </a>
+            </div>
+
+            <!-- Auto-refresh notice -->
+            {% if order.order_status in ['Pending', 'Preparing'] %}
+            <div class="alert alert-info mt-4 reveal" style="text-align:center;">
+                <i class="bi bi-arrow-repeat me-2"></i>
+                This page refreshes automatically to show live status updates.
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

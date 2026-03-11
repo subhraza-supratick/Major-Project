@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Vendor Order{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-receipt me-2"></i>Order Checkout
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Vendor Info -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Vendor Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Vendor Name:</strong><br>
+                                {{ vendor.name }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Location:</strong><br>
+                                {{ vendor.city }}, {{ vendor.state }}
+                            </div>
+                        </div>
+                        {% if vendor.address %}
+                        <div class="mt-2">
+                            <strong>Address:</strong><br>
+                            {{ vendor.address }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Order Details -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Order Details</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Food Type</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <strong>{{ vendor_item.name }}</strong>
+                                            {% if vendor_item.description %}
+                                            <br><small class="text-muted">{{ vendor_item.description[:50] }}...</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if vendor_item.food_type == 'veg' %}
+                                            <span class="badge bg-success"><i class="bi bi-circle-fill me-1"></i>Veg</span>
+                                            {% else %}
+                                            <span class="badge bg-danger"><i class="bi bi-circle-fill me-1"></i>Non-Veg</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ cart.quantity }} units</td>
+                                        <td>₹{{ vendor_item.bulk_price }}</td>
+                                        <td>₹{{ subtotal|round(2) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Information -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Delivery Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Delivery Date:</strong><br>
+                                {{ delivery_date.strftime('%d %B %Y') }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Time Slot:</strong><br>
+                                {{ cart.delivery_time_slot }}
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Delivery Address:</strong><br>
+                            {{ provider.name }}<br>
+                            {{ provider.company_name }}<br>
+                            {{ provider.city }}, {{ provider.state }}
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Order Summary</h5>
+                        <div class="row">
+                            <div class="col-md-8 text-end">
+                                <strong>Subtotal:</strong>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                ₹{{ subtotal|round(2) }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-8 text-end">
+                                <strong>Tax (5%):</strong>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                ₹{{ tax|round(2) }}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-8 text-end">
+                                <h5><strong>Total Amount:</strong></h5>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <h5 class="text-success"><strong>₹{{ total|round(2) }}</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Time -->
+                    <div class="mb-4">
+                        <div class="alert alert-info">
+                            <i class="bi bi-clock me-2"></i>
+                            <strong>Order Time:</strong> {{ datetime.now().strftime('%d %B %Y, %I:%M %p') }}
+                        </div>
+                    </div>
+
+                    <!-- Payment Section -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Payment</h5>
+                        {% if upi_qr_code %}
+                        
+                        <!-- QR Code for Laptop/Desktop Users -->
+                        <div class="text-center mb-4">
+                            <p class="mb-3"><strong>Scan QR Code to Pay ₹{{ total|round(2) }}:</strong></p>
+                            <img src="{{ upi_qr_code }}" 
+                                 alt="UPI Payment QR Code" 
+                                 style="max-width: 300px; max-height: 300px;" 
+                                 class="border rounded shadow-sm">
+                            <div class="mt-3">
+                                <p class="text-success"><strong>Amount: ₹{{ total|round(2) }}</strong></p>
+                                <p class="text-muted small">Payment to: {{ vendor.name }}</p>
+                                {% if vendor.upi_id %}
+                                <p class="text-muted small">UPI ID: {{ vendor.upi_id }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-3">
+                            <p class="text-muted"><strong>OR</strong></p>
+                        </div>
+                        
+                        <!-- Direct Payment Buttons for Mobile Users -->
+                        <div class="text-center mb-4">
+                            <p class="mb-3"><strong>Pay Directly (Mobile Users):</strong></p>
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                <a href="gpay://upi/pay?pa={{ vendor.upi_id }}&pn={{ vendor.name }}&am={{ total|round(2) }}&cu=INR&tn=Order from {{ provider.name }}" 
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-google me-2"></i>Google Pay
+                                </a>
+                                <a href="phonepe://pay?pa={{ vendor.upi_id }}&pn={{ vendor.name }}&am={{ total|round(2) }}&cu=INR&tn=Order from {{ provider.name }}" 
+                                   class="btn btn-outline-success">
+                                    <i class="bi bi-phone me-2"></i>PhonePe
+                                </a>
+                                <a href="paytmmp://pay?pa={{ vendor.upi_id }}&pn={{ vendor.name }}&am={{ total|round(2) }}&cu=INR&tn=Order from {{ provider.name }}" 
+                                   class="btn btn-outline-info">
+                                    <i class="bi bi-wallet2 me-2"></i>Paytm
+                                </a>
+                            </div>
+                            <p class="text-muted small mt-2">Click button to open UPI app on your phone</p>
+                        </div>
+                        
+                        <!-- Payment Verification Form -->
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> We will verify your payment with the vendor. If the transaction ID or screenshot is invalid or payment is not received, your order will be <strong>REJECTED</strong> and may affect future orders.
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('provider.confirm_vendor_order') }}" enctype="multipart/form-data" id="paymentForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="transaction_id" class="form-label">UPI Transaction ID *</label>
+                                    <input type="text" class="form-control" id="transaction_id" name="transaction_id" 
+                                           placeholder="e.g., T2402111234567890" required>
+                                    <div class="form-text">Enter the Transaction ID from your payment app</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="payment_screenshot" class="form-label">Payment Screenshot *</label>
+                                    <input type="file" class="form-control" id="payment_screenshot" name="payment_screenshot" 
+                                           accept="image/*" required>
+                                    <div class="form-text">Upload screenshot of successful payment</div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ url_for('provider.cancel_vendor_checkout') }}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel Order
+                                </a>
+                                <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                                    <i class="bi bi-check-circle me-2"></i>Submit Payment Proof & Place Order
+                                </button>
+                            </div>
+                        </form>
+                        
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Vendor has not set up UPI payment yet. Please contact vendor for payment details.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enable submit button only when both fields are filled
+const transactionInput = document.getElementById('transaction_id');
+const screenshotInput = document.getElementById('payment_screenshot');
+const submitBtn = document.getElementById('submitBtn');
+
+function checkFields() {
+    const hasTransaction = transactionInput.value.trim().length > 0;
+    const hasScreenshot = screenshotInput.files.length > 0;
+    
+    if (hasTransaction && hasScreenshot) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('btn-secondary');
+        submitBtn.classList.add('btn-success');
+    } else {
+        submitBtn.disabled = true;
+        submitBtn.classList.remove('btn-success');
+        submitBtn.classList.add('btn-secondary');
+    }
+}
+
+transactionInput.addEventListener('input', checkFields);
+screenshotInput.addEventListener('change', checkFields);
+</script>
+{% endblock %}

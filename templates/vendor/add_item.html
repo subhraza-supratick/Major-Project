@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Add Item - Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle me-2"></i>Add New Vendor Item
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Item Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="image" class="form-label">Food Image</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                <div class="form-text">Upload image to show how the food looks</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bulk_price" class="form-label">Bulk Price (₹ per unit) *</label>
+                                <input type="number" class="form-control" id="bulk_price" name="bulk_price" 
+                                       step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="min_order_quantity" class="form-label">Minimum Order Quantity *</label>
+                                <input type="number" class="form-control" id="min_order_quantity" 
+                                       name="min_order_quantity" min="1" value="10" required>
+                                <div class="form-text">Providers must order at least this quantity</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preparation_hours" class="form-label">Preparation Time (Hours) *</label>
+                                <input type="number" class="form-control" id="preparation_hours" 
+                                       name="preparation_hours" min="1" max="168" value="24" required>
+                                <div class="form-text">Hours needed to prepare this item</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Food Type *</label>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-success flex-fill food-type-btn active" 
+                                            data-type="veg" onclick="selectFoodType('veg')">
+                                        <i class="bi bi-circle-fill me-1"></i>Veg
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger flex-fill food-type-btn" 
+                                            data-type="non-veg" onclick="selectFoodType('non-veg')">
+                                        <i class="bi bi-circle-fill me-1"></i>Non-Veg
+                                    </button>
+                                </div>
+                                <input type="hidden" name="food_type" id="food_type" value="veg" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"
+                                          placeholder="Describe your bulk food item..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="availability_status" 
+                                           name="availability_status" checked>
+                                    <label class="form-check-label" for="availability_status">
+                                        Available for ordering
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Add Item
+                            </button>
+                            <a href="{{ url_for('vendor.manage_items') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectFoodType(type) {
+    document.getElementById('food_type').value = type;
+    document.querySelectorAll('.food-type-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.type === type) {
+            btn.classList.add('active');
+        }
+    });
+}
+</script>
+{% endblock %}

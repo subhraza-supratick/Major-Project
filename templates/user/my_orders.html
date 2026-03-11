@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}My Orders — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Page header -->
+    <div class="page-header reveal">
+        <div>
+            <h1 class="page-header-title">📋 My Orders</h1>
+            <p class="page-header-subtitle">View and manage your order history</p>
+        </div>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+            <i class="bi bi-plus"></i>New Order
+        </a>
+    </div>
+
+    <!-- Status filter tabs -->
+    <div class="category-tabs reveal">
+        <a href="{{ url_for('user.my_orders') }}"
+            class="category-tab {% if not current_status %}active{% endif %}">All</a>
+        {% for status in ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'] %}
+        <a href="{{ url_for('user.my_orders', status=status) }}"
+            class="category-tab {% if current_status == status %}active{% endif %}">{{ status }}</a>
+        {% endfor %}
+    </div>
+
+    {% if orders %}
+    <div class="d-flex flex-column gap-3">
+        {% for order in orders %}
+        <div class="card reveal" style="border-radius:var(--radius-lg);">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <!-- Token & date -->
+                    <div style="min-width:100px;">
+                        <div
+                            style="font-family:var(--font-heading);font-size:1.4rem;font-weight:800;color:var(--brand-primary);">
+                            #{{ order.token_number }}
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--gray-400);">{{ order.created_at|datetime }}</div>
+                    </div>
+
+                    <!-- Items -->
+                    <div>
+                        <div
+                            style="font-size:0.72rem;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px;">
+                            Items</div>
+                        <div style="font-weight:600;font-size:0.9rem;">{{ order.item_count }} item{{ 's' if
+                            order.item_count != 1 else '' }}</div>
+                    </div>
+
+                    <!-- Total -->
+                    <div>
+                        <div
+                            style="font-size:0.72rem;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px;">
+                            Total</div>
+                        <div
+                            style="font-family:var(--font-heading);font-weight:700;font-size:1rem;color:var(--gray-900);">
+                            {{ order.total_amount|currency }}</div>
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <span class="badge status-{{ order.order_status|lower }}">
+                            {% if order.order_status == 'Pending' %}<i class="bi bi-clock"></i>
+                            {% elif order.order_status == 'Preparing' %}<i class="bi bi-fire"></i>
+                            {% elif order.order_status == 'Ready' %}<i class="bi bi-bag-check"></i>
+                            {% elif order.order_status == 'Completed' %}<i class="bi bi-check2-circle"></i>
+                            {% elif order.order_status == 'Cancelled' %}<i class="bi bi-x-circle"></i>
+                            {% endif %}
+                            {{ order.order_status }}
+                        </span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        <a href="{{ url_for('user.order_status', order_id=order.order_id) }}"
+                            class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-arrow-up-right"></i>Track
+                        </a>
+                        {% if order.is_cancellable %}
+                        <form method="POST" action="{{ url_for('user.cancel_order', order_id=order.order_id) }}"
+                            class="d-inline" onsubmit="return confirm('Cancel this order?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-x"></i>Cancel
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if order.is_completed %}
+                        <a href="{{ url_for('user.reorder', order_id=order.order_id) }}"
+                            class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-arrow-repeat"></i>Reorder
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="mt-5 reveal">
+        <ul class="pagination justify-content-center gap-1">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{% if pagination.has_prev %}{{ url_for('user.my_orders', page=pagination.prev_num, status=current_status) }}{% else %}#{% endif %}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% for page_num in range(1, pagination.pages + 1) %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('user.my_orders', page=page_num, status=current_status) }}">{{
+                    page_num }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{% if pagination.has_next %}{{ url_for('user.my_orders', page=pagination.next_num, status=current_status) }}{% else %}#{% endif %}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state reveal">
+        <span class="empty-icon">📋</span>
+        <h4>{% if current_status %}No {{ current_status }} orders{% else %}No orders yet{% endif %}</h4>
+        <p>{% if current_status %}Try a different status filter{% else %}Start browsing the menu!{% endif %}</p>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+            <i class="bi bi-grid-3x3-gap"></i>Browse Menu
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

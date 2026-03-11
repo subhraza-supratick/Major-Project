@@ -1,0 +1,66 @@
+<!-- ML Recommendations Section -->
+{% if recommendations %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-stars me-2"></i>Recommended for You
+                    {% if user_segment %}
+                    <span class="badge bg-light text-primary ms-2">{{ user_segment }} Customer</span>
+                    {% endif %}
+                </h5>
+                <small>Powered by AI</small>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Based on your order history and preferences</p>
+                <div class="row g-3">
+                    {% for item in recommendations %}
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card h-100 recommendation-card">
+                            {% if item.image_url %}
+                            <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.name }}">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">{{ item.category }}</span>
+                                {% if item.food_type == 'veg' %}
+                                <span class="badge bg-success mb-2">🌱 Veg</span>
+                                {% else %}
+                                <span class="badge bg-danger mb-2">🍖 Non-Veg</span>
+                                {% endif %}
+                                <h6 class="card-title">{{ item.name }}</h6>
+                                <p class="card-text small text-muted">{{ (item.description or '')[:50] }}{% if item.description and item.description|length > 50 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="h5 mb-0 text-primary">₹{{ item.price }}</span>
+                                    <form method="POST" action="{{ url_for('user.add_to_cart', item_id=item.item_id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-cart-plus"></i> Add
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.recommendation-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+}
+.recommendation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-color: #0d6efd;
+}
+</style>

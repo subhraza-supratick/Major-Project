@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Login — FoodBridge{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: var(--cream);
+    }
+
+    .auth-page {
+        min-height: calc(100vh - var(--navbar-height));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        width: 100%;
+        max-width: 900px;
+        display: flex;
+        min-height: 520px;
+    }
+
+    /* Left panel  */
+    .auth-panel-left {
+        background: var(--gradient-dark);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-panel-left::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        background: rgba(255, 107, 53, 0.12);
+        pointer-events: none;
+    }
+
+    .auth-panel-left::after {
+        content: '';
+        position: absolute;
+        bottom: -60px;
+        left: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(15, 155, 142, 0.1);
+        pointer-events: none;
+    }
+
+    .auth-food-emoji {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        animation: float 3s ease-in-out infinite;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-panel-left h3 {
+        color: white;
+        font-weight: 800;
+        font-size: 1.6rem;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-panel-left p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.88rem;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        line-height: 1.7;
+        max-width: 220px;
+    }
+
+    /* Right panel */
+    .auth-panel-right {
+        flex: 1.2;
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .auth-header-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--brand-primary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--gray-900);
+        letter-spacing: -0.5px;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle {
+        font-size: 0.88rem;
+        color: var(--gray-400);
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+        .auth-panel-left {
+            display: none;
+        }
+
+        .auth-panel-right {
+            padding: 2rem 1.5rem;
+        }
+
+        .auth-card {
+            max-width: 420px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card animate-scale-in">
+
+        <!-- Left branding panel -->
+        <div class="auth-panel-left">
+            <div class="auth-food-emoji">🍽️</div>
+            <h3>Welcome Back!</h3>
+            <p>Your next great meal is just a login away.</p>
+            <div style="margin-top:2rem;display:flex;flex-direction:column;gap:0.75rem;width:100%;max-width:220px;">
+                <div
+                    style="display:flex;align-items:center;gap:0.75rem;background:rgba(255,255,255,0.06);border-radius:12px;padding:0.6rem 0.9rem;">
+                    <span style="font-size:1.2rem;">⚡</span>
+                    <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">AI-powered recommendations</span>
+                </div>
+                <div
+                    style="display:flex;align-items:center;gap:0.75rem;background:rgba(255,255,255,0.06);border-radius:12px;padding:0.6rem 0.9rem;">
+                    <span style="font-size:1.2rem;">📱</span>
+                    <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Real-time order tracking</span>
+                </div>
+                <div
+                    style="display:flex;align-items:center;gap:0.75rem;background:rgba(255,255,255,0.06);border-radius:12px;padding:0.6rem 0.9rem;">
+                    <span style="font-size:1.2rem;">🔐</span>
+                    <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Company data isolation</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="auth-panel-right">
+            <div class="auth-header-label">FoodBridge</div>
+            <h2 class="auth-title">Sign In</h2>
+            <p class="auth-subtitle">Enter your credentials to continue</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
+                        placeholder="your@email.com") }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback">{% for e in form.email.errors %}{{ e }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    {{ form.password.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                        placeholder="••••••••", id="passwordField") }}
+                        <button class="input-group-text" type="button" onclick="togglePwd()"
+                            style="cursor:pointer;border-left:0;">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback">{% for e in form.password.errors %}{{ e }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                    {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+                </div>
+            </form>
+
+            <hr style="border-color:var(--gray-100);margin:1.25rem 0;">
+
+            <p style="text-align:center;font-size:0.875rem;color:var(--gray-500);margin:0;">
+                No account yet?
+                <a href="{{ url_for('auth.register') }}" style="color:var(--brand-primary);font-weight:600;">
+                    Create one free →
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePwd() {
+        const field = document.getElementById('passwordField');
+        const icon = document.getElementById('eyeIcon');
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            field.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    }
+</script>
+{% endblock %}

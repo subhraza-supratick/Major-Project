@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}My Cart — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Page header -->
+    <div class="page-header reveal">
+        <div>
+            <h1 class="page-header-title">🛒 My Cart</h1>
+            <p class="page-header-subtitle">Review your items before placing the order</p>
+        </div>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>Continue Shopping
+        </a>
+    </div>
+
+    {% if cart %}
+    <div class="row g-4 reveal">
+
+        <!-- Cart Items List -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-bag text-brand"></i>
+                    Cart Items
+                    <span class="badge ms-auto" style="background:var(--brand-primary);color:white;">{{ cart|length
+                        }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% for item_id, item in cart.items() %}
+                    <div
+                        style="display:flex;align-items:center;gap:1rem;padding:1.1rem 1.25rem;border-bottom:{{ '1px solid var(--gray-100)' if not loop.last else 'none' }};">
+
+                        <!-- Item icon -->
+                        <div
+                            style="width:52px;height:52px;border-radius:var(--radius-md);background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;">
+                            🍽️
+                        </div>
+
+                        <!-- Name & price -->
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-weight:700;font-size:0.95rem;color:var(--gray-900);margin-bottom:0.15rem;">
+                                {{ item.name }}</div>
+                            <div style="font-size:0.8rem;color:var(--gray-400);">{{ item.price|currency }} each</div>
+                        </div>
+
+                        <!-- Quantity control -->
+                        <form method="POST" action="{{ url_for('user.update_cart', item_id=item.item_id) }}"
+                            style="display:flex;align-items:center;gap:0.3rem;">
+                            <div
+                                style="display:flex;align-items:center;border:1.5px solid var(--gray-200);border-radius:var(--radius-full);overflow:hidden;">
+                                <button type="button" onclick="changeCartQty(this,-1)"
+                                    style="width:30px;height:30px;border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:1rem;display:flex;align-items:center;justify-content:center;">−</button>
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="50"
+                                    readonly
+                                    style="width:34px;text-align:center;border:none;outline:none;font-size:0.9rem;font-weight:700;background:none;">
+                                <button type="button" onclick="changeCartQty(this,1)"
+                                    style="width:30px;height:30px;border:none;background:none;cursor:pointer;color:var(--gray-500);font-size:1rem;display:flex;align-items:center;justify-content:center;">+</button>
+                            </div>
+                            <button type="submit" class="btn btn-sm"
+                                style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--gray-100);border:none;border-radius:8px;margin-left:4px;"
+                                title="Update">
+                                <i class="bi bi-check2" style="color:var(--success);"></i>
+                            </button>
+                        </form>
+
+                        <!-- Subtotal -->
+                        <div
+                            style="font-family:var(--font-heading);font-weight:700;font-size:1rem;color:var(--gray-900);min-width:70px;text-align:right;">
+                            {{ (item.price * item.quantity)|currency }}
+                        </div>
+
+                        <!-- Remove -->
+                        <a href="{{ url_for('user.remove_from_cart', item_id=item.item_id) }}"
+                            onclick="return confirm('Remove this item?')" class="btn-icon btn btn-outline-danger"
+                            style="flex-shrink:0;" title="Remove">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card" style="position:sticky;top:calc(var(--navbar-height) + 1rem);">
+                <div class="card-header">
+                    <i class="bi bi-receipt text-brand"></i>Order Summary
+                </div>
+                <div class="card-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <span style="color:var(--gray-500);">Subtotal</span>
+                        <span style="font-weight:600;">{{ total|currency }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <span style="color:var(--gray-500);">Delivery</span>
+                        <span style="color:var(--success);font-weight:600;">Free</span>
+                    </div>
+                    <div style="height:1px;background:var(--gray-200);margin:1rem 0;"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+                        <span style="font-family:var(--font-heading);font-weight:700;">Total</span>
+                        <span
+                            style="font-family:var(--font-heading);font-weight:900;font-size:1.5rem;color:var(--brand-primary);">{{
+                            total|currency }}</span>
+                    </div>
+
+                    <a href="{{ url_for('user.checkout') }}" class="btn btn-primary w-100 btn-lg mb-2">
+                        <i class="bi bi-check-circle"></i>Place Order
+                    </a>
+                    <a href="{{ url_for('user.menu') }}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-grid-3x3-gap"></i>Add More Items
+                    </a>
+
+                    <!-- Info note -->
+                    <div
+                        style="background:var(--info-light);border-radius:var(--radius-md);padding:0.75rem 1rem;margin-top:1rem;font-size:0.8rem;color:#1d4ed8;display:flex;gap:0.5rem;">
+                        <i class="bi bi-info-circle" style="flex-shrink:0;margin-top:1px;"></i>
+                        <span>All items must be from the same canteen. You'll receive a token number after
+                            checkout.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state reveal">
+        <span class="empty-icon">🛒</span>
+        <h4>Your cart is empty</h4>
+        <p>Add some delicious items to get started!</p>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-grid-3x3-gap"></i>Browse Menu
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeCartQty(btn, delta) {
+        const input = btn.parentElement.querySelector('input[type="number"]');
+        let val = parseInt(input.value) + delta;
+        if (val < 1) val = 1;
+        if (val > 50) val = 50;
+        input.value = val;
+    }
+</script>
+{% endblock %}

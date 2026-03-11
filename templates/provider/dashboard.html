@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Provider Dashboard — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Welcome banner -->
+    <div class="welcome-banner reveal">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2>Provider Hub 🍳</h2>
+                <p class="mb-0">{{ current_user.company_name or current_user.name }} · {{ current_user.city or '' }}</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('provider.orders') }}" class="btn btn-primary">
+                    <i class="bi bi-clipboard-check"></i>All Orders
+                </a>
+                <a href="{{ url_for('provider.manage_menu') }}" class="btn btn-outline-light">
+                    <i class="bi bi-grid-3x3-gap"></i>Manage Menu
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 reveal reveal-delay-1">
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="bi bi-menu-button-wide"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_menu_items }}">{{ total_menu_items }}</div>
+                    <div class="stat-label">Menu Items</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-2">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="bi bi-clock-history"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ active_orders }}">{{ active_orders }}</div>
+                    <div class="stat-label">Active Orders</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-3">
+            <div class="stat-card">
+                <div class="stat-icon info"><i class="bi bi-receipt"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ today_orders }}">{{ today_orders }}</div>
+                    <div class="stat-label">Today's Orders</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-4">
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="bi bi-currency-rupee"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value">{{ today_revenue|currency }}</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Orders -->
+    {% if pending_orders %}
+    <div class="card mb-4 reveal">
+        <div class="card-header" style="border-left:4px solid var(--warning);background:var(--warning-light);">
+            <i class="bi bi-exclamation-circle" style="color:var(--warning);"></i>
+            <span style="color:#92400e;font-weight:700;">Pending Orders</span>
+            <span class="badge ms-auto" style="background:var(--warning);color:white;">{{ pending_orders|length
+                }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in pending_orders %}
+                    <tr>
+                        <td><span
+                                style="font-family:var(--font-heading);font-weight:700;color:var(--brand-primary);">#{{
+                                order.token_number }}</span></td>
+                        <td style="font-weight:500;">{{ order.customer.name }}</td>
+                        <td>{{ order.item_count }} items</td>
+                        <td style="font-weight:600;">{{ order.total_amount|currency }}</td>
+                        <td style="color:var(--gray-400);font-size:0.8rem;">{{ order.created_at|datetime }}</td>
+                        <td>
+                            <form method="POST"
+                                action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}"
+                                class="d-inline">
+                                <input type="hidden" name="status" value="Preparing">
+                                <button type="submit" class="btn btn-sm btn-primary"><i
+                                        class="bi bi-play-fill"></i>Start</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Preparing Orders -->
+    {% if preparing_orders %}
+    <div class="card mb-4 reveal">
+        <div class="card-header" style="border-left:4px solid var(--info);background:var(--info-light);">
+            <i class="bi bi-hourglass-split" style="color:var(--info);"></i>
+            <span style="color:#1e40af;font-weight:700;">Preparing</span>
+            <span class="badge ms-auto" style="background:var(--info);color:white;">{{ preparing_orders|length }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in preparing_orders %}
+                    <tr>
+                        <td><span style="font-family:var(--font-heading);font-weight:700;color:var(--info);">#{{
+                                order.token_number }}</span></td>
+                        <td style="font-weight:500;">{{ order.customer.name }}</td>
+                        <td>{{ order.item_count }} items</td>
+                        <td style="font-weight:600;">{{ order.total_amount|currency }}</td>
+                        <td style="color:var(--gray-400);font-size:0.8rem;">{{ order.created_at|datetime }}</td>
+                        <td>
+                            <form method="POST"
+                                action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}"
+                                class="d-inline">
+                                <input type="hidden" name="status" value="Ready">
+                                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-bag-check"></i>Mark
+                                    Ready</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Ready Orders -->
+    {% if ready_orders %}
+    <div class="card mb-4 reveal">
+        <div class="card-header" style="border-left:4px solid var(--success);background:var(--success-light);">
+            <i class="bi bi-bag-check" style="color:var(--success);"></i>
+            <span style="color:#14532d;font-weight:700;">Ready for Pickup</span>
+            <span class="badge ms-auto" style="background:var(--success);color:white;">{{ ready_orders|length }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Ready Since</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in ready_orders %}
+                    <tr>
+                        <td><span style="font-family:var(--font-heading);font-weight:700;color:var(--success);">#{{
+                                order.token_number }}</span></td>
+                        <td style="font-weight:500;">{{ order.customer.name }}</td>
+                        <td>{{ order.item_count }} items</td>
+                        <td style="font-weight:600;">{{ order.total_amount|currency }}</td>
+                        <td style="color:var(--gray-400);font-size:0.8rem;">{{ order.updated_at|datetime }}</td>
+                        <td>
+                            <form method="POST"
+                                action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}"
+                                class="d-inline">
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"><i
+                                        class="bi bi-check-all"></i>Complete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not pending_orders and not preparing_orders and not ready_orders %}
+    <div class="empty-state reveal">
+        <span class="empty-icon">📭</span>
+        <h4>No active orders</h4>
+        <p>All caught up! New orders will appear here.</p>
+    </div>
+    {% endif %}
+
+    <!-- ML Insights -->
+    {% include 'provider/ml_insights.html' %}
+
+</div>
+{% endblock %}

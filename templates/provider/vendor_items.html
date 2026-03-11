@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vendor.name }} - Items{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <a href="{{ url_for('provider.select_vendors') }}" class="btn btn-sm btn-outline-secondary mb-2">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Vendors
+                    </a>
+                    <h1 class="h3 mb-0 gradient-text">
+                        <i class="bi bi-shop me-2"></i>{{ vendor.name }}
+                    </h1>
+                    <small class="text-muted">
+                        <i class="bi bi-geo-alt me-1"></i>{{ vendor.city }}, {{ vendor.state }}
+                    </small>
+                </div>
+                <a href="{{ url_for('provider.my_vendor_orders') }}" class="btn btn-success">
+                    <i class="bi bi-list-check me-2"></i>My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Food Type</label>
+                    <select name="food_type" class="form-select form-select-sm">
+                        <option value="">All Items</option>
+                        <option value="veg" {% if current_food_type == 'veg' %}selected{% endif %}>Veg Only</option>
+                        <option value="non-veg" {% if current_food_type == 'non-veg' %}selected{% endif %}>Non-Veg Only</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                    <a href="{{ url_for('provider.vendor_items', vendor_id=vendor.user_id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vendor Items Grid -->
+    {% if vendor_items %}
+        <div class="row g-4">
+            {% for item in vendor_items %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card food-card h-100">
+                    <div class="position-relative">
+                        {% if item.image_url %}
+                        <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.name }}" 
+                             style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" 
+                             style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="bi bi-image" style="font-size: 3rem; color: white; opacity: 0.5;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="position-absolute top-0 end-0 m-2">
+                            {% if item.food_type == 'veg' %}
+                            <span class="badge bg-success"><i class="bi bi-circle-fill me-1"></i>Veg</span>
+                            {% else %}
+                            <span class="badge bg-danger"><i class="bi bi-circle-fill me-1"></i>Non-Veg</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        
+                        {% if item.description %}
+                        <p class="card-text text-muted small">{{ item.description[:80] }}{% if item.description|length > 80 %}...{% endif %}</p>
+                        {% endif %}
+                        
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <div class="text-primary fw-bold fs-5">{{ item.formatted_bulk_price }}</div>
+                                <small class="text-muted">per unit</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-semibold">Min: {{ item.min_order_quantity }}</div>
+                                <small class="text-muted">units</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-semibold text-warning">{{ item.preparation_hours }}h</div>
+                                <small class="text-muted">prep time</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Buy Now Button -->
+                        <button type="button" class="btn btn-primary btn-sm w-100" 
+                                onclick="openOrderModal({{ item.item_id }}, '{{ item.name|replace("'", "\\'") }}', {{ item.bulk_price }}, {{ item.min_order_quantity }}, {{ item.preparation_hours }})">
+                            <i class="bi bi-cart-plus me-1"></i>Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('provider.vendor_items', vendor_id=vendor.user_id, page=pagination.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('provider.vendor_items', vendor_id=vendor.user_id, page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('provider.vendor_items', vendor_id=vendor.user_id, page=pagination.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="card">
+            <div class="card-body">
+                <div class="empty-state">
+                    <i class="bi bi-box-seam"></i>
+                    <h3>No Items Available</h3>
+                    <p>This vendor doesn't have any items available at the moment.</p>
+                    <a href="{{ url_for('provider.select_vendors') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Vendors
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Order Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="orderForm" method="POST" action="{{ url_for('provider.add_to_vendor_cart') }}">
+                        <input type="hidden" name="item_id" id="modal_item_id">
+                        <input type="hidden" name="vendor_id" value="{{ vendor.user_id }}">
+                        
+                        <h6 id="modal_item_name" class="mb-3"></h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" name="quantity" id="modal_quantity" required>
+                            <div class="form-text">Minimum: <span id="modal_min_qty"></span> units</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Delivery Date *</label>
+                            <input type="date" class="form-control" name="delivery_date" id="modal_delivery_date" required>
+                            <div class="form-text">Preparation time: <span id="modal_prep_hours"></span> hours</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Time Slot *</label>
+                            <select class="form-select" name="delivery_time_slot" id="modal_time_slot" required>
+                                <option value="">Select time slot</option>
+                            </select>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>Price:</strong> ₹<span id="modal_price"></span> per unit<br>
+                            <strong>Total:</strong> ₹<span id="modal_total">0.00</span>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitOrder()">Add to Cart & Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+let currentItemData = {};
+let modalInstance = null;
+
+function openOrderModal(itemId, itemName, price, minQty, prepHours) {
+    console.log('openOrderModal called', { itemId, itemName, price, minQty, prepHours });
+    
+    try {
+        currentItemData = { itemId, itemName, price, minQty, prepHours };
+        
+        document.getElementById('modal_item_id').value = itemId;
+        document.getElementById('modal_item_name').textContent = itemName;
+        document.getElementById('modal_price').textContent = price.toFixed(2);
+        document.getElementById('modal_min_qty').textContent = minQty;
+        document.getElementById('modal_prep_hours').textContent = prepHours;
+        document.getElementById('modal_quantity').value = minQty;
+        document.getElementById('modal_quantity').min = minQty;
+        
+        // Reset form
+        document.getElementById('modal_delivery_date').value = '';
+        document.getElementById('modal_time_slot').innerHTML = '<option value="">Select time slot</option>';
+        
+        // Set minimum delivery date
+        const now = new Date();
+        const minDelivery = new Date(now.getTime() + (prepHours * 60 * 60 * 1000));
+        const minDateStr = minDelivery.toISOString().split('T')[0];
+        document.getElementById('modal_delivery_date').min = minDateStr;
+        
+        // Calculate total
+        updateTotal();
+        
+        // Dispose old modal instance if exists
+        if (modalInstance) {
+            modalInstance.dispose();
+        }
+        
+        // Show modal
+        console.log('Showing modal...');
+        const modalElement = document.getElementById('orderModal');
+        if (modalElement) {
+            modalInstance = new bootstrap.Modal(modalElement);
+            modalInstance.show();
+            console.log('Modal shown');
+        } else {
+            console.error('Modal element not found');
+        }
+    } catch (error) {
+        console.error('Error in openOrderModal:', error);
+    }
+}
+
+function updateTotal() {
+    const quantity = parseInt(document.getElementById('modal_quantity').value) || 0;
+    const total = quantity * currentItemData.price;
+    document.getElementById('modal_total').textContent = total.toFixed(2);
+}
+
+function submitOrder() {
+    const form = document.getElementById('orderForm');
+    if (form.checkValidity()) {
+        form.submit();
+    } else {
+        form.reportValidity();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Update total when quantity changes
+    const qtyInput = document.getElementById('modal_quantity');
+    if (qtyInput) {
+        qtyInput.addEventListener('input', updateTotal);
+    }
+    
+    // Handle delivery date change
+    const dateInput = document.getElementById('modal_delivery_date');
+    if (dateInput) {
+        dateInput.addEventListener('change', function() {
+            const selectedDate = this.value;
+            const prepHours = currentItemData.prepHours;
+            const timeSlotSelect = document.getElementById('modal_time_slot');
+            generateTimeSlots(selectedDate, prepHours, timeSlotSelect);
+        });
+    }
+});
+
+function generateTimeSlots(selectedDate, prepHours, selectElement) {
+    selectElement.innerHTML = '<option value="">Select time slot</option>';
+    
+    if (!selectedDate) return;
+    
+    const now = new Date();
+    const selectedDateTime = new Date(selectedDate + 'T00:00:00');
+    const minDeliveryDateTime = new Date(now.getTime() + (prepHours * 60 * 60 * 1000));
+    
+    let startHour = 0;
+    let startMinute = 0;
+    
+    const selectedDateStr = selectedDateTime.toISOString().split('T')[0];
+    const minDateStr = minDeliveryDateTime.toISOString().split('T')[0];
+    
+    if (selectedDateStr === minDateStr) {
+        startHour = minDeliveryDateTime.getHours();
+        startMinute = Math.ceil(minDeliveryDateTime.getMinutes() / 30) * 30;
+        if (startMinute >= 60) {
+            startHour++;
+            startMinute = 0;
+        }
+    }
+    
+    for (let hour = startHour; hour < 24; hour++) {
+        const startMin = (hour === startHour) ? startMinute : 0;
+        for (let minute = startMin; minute < 60; minute += 30) {
+            const startTime = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+            let endHour = hour;
+            let endMinute = minute + 30;
+            if (endMinute >= 60) {
+                endHour++;
+                endMinute = 0;
+            }
+            if (endHour < 24) {
+                const endTime = String(endHour).padStart(2, '0') + ':' + String(endMinute).padStart(2, '0');
+                const slotValue = startTime + '-' + endTime;
+                const option = document.createElement('option');
+                option.value = slotValue;
+                option.textContent = slotValue;
+                selectElement.appendChild(option);
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner reveal">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2>Hey, {{ current_user.name.split()[0] }}! 👋</h2>
+                <p class="mb-0">
+                    {% if current_user.company_name and current_user.city %}
+                    <i class="bi bi-geo-alt me-1"></i>
+                    {{ current_user.company_name }} · {{ current_user.city }}
+                    {% if current_providers %}
+                    <span style="color:rgba(255,255,255,0.45);margin-left:0.5rem;">·</span>
+                    <span style="color:rgba(255,255,255,0.6);margin-left:0.5rem;">{{ current_providers|length }}
+                        canteen{{ 's' if current_providers|length != 1 else '' }} available</span>
+                    {% endif %}
+                    {% else %}
+                    <span style="color:rgba(255,255,255,0.5);">No location set — <a href="{{ url_for('user.profile') }}"
+                            style="color:var(--brand-primary);">update profile</a></span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+                <i class="bi bi-grid-3x3-gap"></i>Browse Menu
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Order Banner -->
+    {% if active_order %}
+    <div class="alert alert-info reveal mb-4" style="border-radius:var(--radius-lg);">
+        <i class="bi bi-lightning-charge-fill" style="font-size:1.3rem;flex-shrink:0;"></i>
+        <div style="flex:1;">
+            <strong>You have an active order!</strong>
+            Token <strong>#{{ active_order.token_number }}</strong> is
+            <span class="badge status-{{ active_order.order_status|lower }}">{{ active_order.order_status }}</span>
+        </div>
+        <a href="{{ url_for('user.order_status', order_id=active_order.order_id) }}"
+            class="btn btn-sm btn-primary ms-auto">
+            <i class="bi bi-arrow-up-right"></i>Track
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 reveal reveal-delay-1">
+            <a href="{{ url_for('user.menu') }}" class="quick-action-card">
+                <div class="quick-action-icon" style="background:rgba(255,107,53,0.12);color:var(--brand-primary);">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </div>
+                <div class="quick-action-title">Browse Menu</div>
+                <div class="quick-action-desc">Explore food items</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-2">
+            <a href="{{ url_for('user.cart') }}" class="quick-action-card">
+                <div class="quick-action-icon" style="background:rgba(34,197,94,0.12);color:var(--success);">
+                    <i class="bi bi-cart3"></i>
+                </div>
+                <div class="quick-action-title">My Cart</div>
+                <div class="quick-action-desc">
+                    {% if session.cart and session.cart|length > 0 %}
+                    {{ session.cart|length }} item{{ 's' if session.cart|length != 1 else '' }}
+                    {% else %}
+                    Cart is empty
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-3">
+            <a href="{{ url_for('user.my_orders') }}" class="quick-action-card">
+                <div class="quick-action-icon" style="background:rgba(59,130,246,0.12);color:var(--info);">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="quick-action-title">My Orders</div>
+                <div class="quick-action-desc">Order history</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-4">
+            <a href="{{ url_for('user.profile') }}" class="quick-action-card">
+                <div class="quick-action-icon" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="quick-action-title">Profile</div>
+                <div class="quick-action-desc">Account settings</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ML Recommendations -->
+    {% include 'user/ml_recommendations.html' %}
+
+    <!-- Featured Items -->
+    {% if featured_items %}
+    <div class="mb-4 reveal">
+        <div class="section-header">
+            <h3 class="section-title">Featured Today</h3>
+            <a href="{{ url_for('user.menu') }}" class="btn btn-sm btn-outline-secondary">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for item in featured_items %}
+            <div class="col-6 col-md-3 reveal reveal-delay-{{ loop.index }}">
+                <div class="food-card">
+                    <div class="food-card-image">
+                        {% if item.image_url %}
+                        <img src="{{ url_for('static', filename=item.image_url.replace('static/', '')) }}"
+                            alt="{{ item.name }}">
+                        {% else %}
+                        <span class="food-emoji">
+                            {% if item.category|lower == 'breakfast' %}🍳
+                            {% elif item.category|lower in ['lunch', 'dinner'] %}🍱
+                            {% elif item.category|lower == 'snacks' %}🍿
+                            {% elif item.category|lower == 'beverages' %}☕
+                            {% elif item.category|lower == 'desserts' %}🍰
+                            {% else %}🍽️{% endif %}
+                        </span>
+                        {% endif %}
+                        {% if item.food_type %}
+                        <div class="food-type-badge {{ 'veg' if item.food_type == 'veg' else 'non-veg' }}"></div>
+                        {% endif %}
+                    </div>
+                    <div class="food-card-body">
+                        <div class="food-card-category">{{ item.category }}</div>
+                        <div class="food-card-name">{{ item.name }}</div>
+                        <p class="food-card-desc">{{ item.description | default('Fresh and delicious', true) }}</p>
+                    </div>
+                    <div class="food-card-footer">
+                        <span class="food-price"><span>₹</span>{{ "%.0f"|format(item.price) }}</span>
+                        <form method="POST" action="{{ url_for('user.add_to_cart', item_id=item.item_id) }}"
+                            style="display:inline;">
+                            <input type="hidden" name="quantity" value="1">
+                            {% if form %}{{ form.hidden_tag() }}{% endif %}
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-lg"></i>Add
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Orders -->
+    <div class="reveal">
+        <div class="section-header mb-3">
+            <h3 class="section-title">Recent Orders</h3>
+            {% if recent_orders %}
+            <a href="{{ url_for('user.my_orders') }}" class="btn btn-sm btn-outline-secondary">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+            {% endif %}
+        </div>
+
+        {% if recent_orders %}
+        <div class="table-responsive" style="border-radius:var(--radius-lg);overflow:hidden;">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>
+                            <span style="font-family:var(--font-heading);font-weight:700;color:var(--brand-primary);">
+                                #{{ order.token_number }}
+                            </span>
+                        </td>
+                        <td style="color:var(--gray-500);font-size:0.85rem;">{{ order.created_at|datetime }}</td>
+                        <td style="color:var(--gray-600);">{{ order.item_count }} item{{ 's' if order.item_count != 1
+                            else '' }}</td>
+                        <td style="font-weight:600;">{{ order.total_amount|currency }}</td>
+                        <td>
+                            <span class="badge status-{{ order.order_status|lower }}">{{ order.order_status }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('user.order_status', order_id=order.order_id) }}"
+                                class="btn btn-sm btn-outline-primary btn-icon" title="View Order">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">🍽️</span>
+            <h4>No orders yet</h4>
+            <p>Start browsing the menu and place your first order!</p>
+            <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+                <i class="bi bi-grid-3x3-gap"></i>Browse Menu
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Floating AI Chat -->
+<a href="{{ url_for('chatbot.chatbot_page') }}" class="floating-chat-btn" title="AI Menu Assistant">
+    <i class="bi bi-robot"></i>
+</a>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+{% endblock %}

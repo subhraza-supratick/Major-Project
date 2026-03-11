@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block title %}Register — FoodBridge{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: var(--cream);
+    }
+
+    .auth-page {
+        min-height: calc(100vh - var(--navbar-height));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+    }
+
+    .register-card {
+        background: white;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-xl);
+        width: 100%;
+        max-width: 720px;
+        padding: 3rem;
+    }
+
+    .role-selector {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .role-option {
+        border: 1.5px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        position: relative;
+        background: white;
+    }
+
+    .role-option:hover {
+        border-color: var(--brand-primary);
+        background: rgba(255, 107, 53, 0.04);
+    }
+
+    .role-option.selected {
+        border-color: var(--brand-primary);
+        background: rgba(255, 107, 53, 0.06);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+    }
+
+    .role-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+    }
+
+    .role-info .role-name {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--gray-900);
+    }
+
+    .role-info .role-desc {
+        font-size: 0.75rem;
+        color: var(--gray-400);
+    }
+
+    .role-check {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 18px;
+        height: 18px;
+        background: var(--brand-primary);
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.65rem;
+    }
+
+    .role-option.selected .role-check {
+        display: flex;
+    }
+
+    .section-divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1.5rem 0;
+        color: var(--gray-400);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--gray-200);
+    }
+
+    @media (max-width: 576px) {
+        .register-card {
+            padding: 1.75rem;
+        }
+
+        .role-selector {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="register-card animate-scale-in">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <div style="font-size:3rem;margin-bottom:0.75rem;">🍽️</div>
+            <h2 style="font-weight:800;font-size:1.9rem;letter-spacing:-0.5px;margin-bottom:0.25rem;">Create your
+                account</h2>
+            <p style="color:var(--gray-400);font-size:0.875rem;margin:0;">Join FoodBridge and unlock smarter canteen
+                experience</p>
+        </div>
+
+        <!-- Role selector (visual) -->
+        <div class="section-divider">Choose your role</div>
+        <div class="role-selector" id="roleSelectorUI">
+            <div class="role-option" data-role="user" onclick="selectRole('user')">
+                <span class="role-icon">👨‍💼</span>
+                <div class="role-info">
+                    <div class="role-name">Employee</div>
+                    <div class="role-desc">Order food from canteen</div>
+                </div>
+                <div class="role-check"><i class="bi bi-check2"></i></div>
+            </div>
+            <div class="role-option" data-role="provider" onclick="selectRole('provider')">
+                <span class="role-icon">🍳</span>
+                <div class="role-info">
+                    <div class="role-name">Provider</div>
+                    <div class="role-desc">Manage canteen operations</div>
+                </div>
+                <div class="role-check"><i class="bi bi-check2"></i></div>
+            </div>
+            <div class="role-option" data-role="vendor" onclick="selectRole('vendor')">
+                <span class="role-icon">🚛</span>
+                <div class="role-info">
+                    <div class="role-name">Vendor</div>
+                    <div class="role-desc">Supply bulk food items</div>
+                </div>
+                <div class="role-check"><i class="bi bi-check2"></i></div>
+            </div>
+            <div class="role-option" data-role="admin" onclick="selectRole('admin')">
+                <span class="role-icon">📊</span>
+                <div class="role-info">
+                    <div class="role-name">Admin</div>
+                    <div class="role-desc">System administration</div>
+                </div>
+                <div class="role-check"><i class="bi bi-check2"></i></div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form method="POST" class="needs-validation" novalidate>
+            {{ form.hidden_tag() }}
+
+            <!-- Hidden real role select -->
+            <div style="display:none;">
+                {{ form.role(id="role") }}
+            </div>
+
+            <div class="section-divider">Personal info</div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.name.label.text }} *</label>
+                    {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Full
+                    Name") }}
+                    {% if form.name.errors %}<div class="invalid-feedback">{% for e in form.name.errors %}{{ e }}{%
+                        endfor %}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.email.label.text }} *</label>
+                    {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
+                    placeholder="your@email.com") }}
+                    {% if form.email.errors %}<div class="invalid-feedback">{% for e in form.email.errors %}{{ e }}{%
+                        endfor %}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.password.label.text }} *</label>
+                    {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                    placeholder="Min. 6 characters") }}
+                    {% if form.password.errors %}<div class="invalid-feedback">{% for e in form.password.errors %}{{ e
+                        }}{% endfor %}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.confirm_password.label.text }} *</label>
+                    {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else
+                    ""), placeholder="Repeat password") }}
+                    {% if form.confirm_password.errors %}<div class="invalid-feedback">{% for e in
+                        form.confirm_password.errors %}{{ e }}{% endfor %}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="section-divider">Location</div>
+
+            <div class="row g-3">
+                <!-- Company (hidden for vendor) -->
+                <div class="col-12" id="company-field">
+                    <label class="form-label">{{ form.company_name.label.text }} *</label>
+                    {{ form.company_name(class="form-select" + (" is-invalid" if form.company_name.errors else "")) }}
+                    {% if form.company_name.errors %}<div class="invalid-feedback">{% for e in form.company_name.errors
+                        %}{{ e }}{% endfor %}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.state.label.text }} *</label>
+                    {{ form.state(class="form-select" + (" is-invalid" if form.state.errors else ""), id="state") }}
+                    {% if form.state.errors %}<div class="invalid-feedback">{% for e in form.state.errors %}{{ e }}{%
+                        endfor %}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.city.label.text }} *</label>
+                    {{ form.city(class="form-select" + (" is-invalid" if form.city.errors else ""), id="city",
+                    disabled=True) }}
+                    <div class="form-text">Select state first</div>
+                    {% if form.city.errors %}<div class="invalid-feedback">{% for e in form.city.errors %}{{ e }}{%
+                        endfor %}</div>{% endif %}
+                </div>
+
+                <!-- Address (vendor only) -->
+                <div class="col-12" id="address-field" style="display:none;">
+                    <label class="form-label">{{ form.address.label.text }}</label>
+                    {{ form.address(class="form-control", rows="2", placeholder="Your complete business address") }}
+                    <div class="form-text">Providers will see this when browsing vendors</div>
+                </div>
+            </div>
+
+            <div class="d-grid mt-4">
+                {{ form.submit(class="btn btn-primary btn-lg") }}
+            </div>
+
+            <p style="text-align:center;font-size:0.875rem;color:var(--gray-500);margin-top:1.25rem;margin-bottom:0;">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}" style="color:var(--brand-primary);font-weight:600;">Sign in →</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectRole(role) {
+        // Update visual selection
+        document.querySelectorAll('.role-option').forEach(el => el.classList.remove('selected'));
+        document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+
+        // Update hidden select value
+        const select = document.getElementById('role');
+        select.value = role;
+        select.dispatchEvent(new Event('change'));
+
+        // Show/hide company/address fields
+        const companyField = document.getElementById('company-field');
+        const addressField = document.getElementById('address-field');
+        if (role === 'vendor') {
+            companyField.style.display = 'none';
+            companyField.querySelector('select').required = false;
+            addressField.style.display = 'block';
+        } else {
+            companyField.style.display = 'block';
+            companyField.querySelector('select').required = true;
+            addressField.style.display = 'none';
+        }
+    }
+
+    // State → city fetch
+    document.getElementById('state').addEventListener('change', function () {
+        const citySelect = document.getElementById('city');
+        const state = this.value;
+        if (!state) { citySelect.disabled = true; return; }
+        citySelect.innerHTML = '<option>Loading cities...</option>';
+        citySelect.disabled = true;
+        fetch(`/auth/get-cities/${encodeURIComponent(state)}`)
+            .then(r => r.json())
+            .then(cities => {
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                cities.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.value; opt.textContent = c.text;
+                    citySelect.appendChild(opt);
+                });
+                citySelect.disabled = false;
+            })
+            .catch(() => { citySelect.innerHTML = '<option>Error loading cities</option>'; citySelect.disabled = false; });
+    });
+
+    // Form validation
+    document.querySelector('.needs-validation').addEventListener('submit', function (e) {
+        if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+        this.classList.add('was-validated');
+    });
+
+    // Initialise
+    document.addEventListener('DOMContentLoaded', () => selectRole('user'));
+</script>
+{% endblock %}

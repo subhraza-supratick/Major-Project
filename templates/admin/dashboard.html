@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner reveal">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2>📊 Admin Dashboard</h2>
+                <p class="mb-0">System-wide overview and analytics</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+                    <i class="bi bi-people"></i>Users
+                </a>
+                <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-light">
+                    <i class="bi bi-bar-chart"></i>Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Primary KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 reveal reveal-delay-1">
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="bi bi-people"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_users }}">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-2">
+            <div class="stat-card">
+                <div class="stat-icon info"><i class="bi bi-shop"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_providers }}">{{ total_providers }}</div>
+                    <div class="stat-label">Providers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-3">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="bi bi-receipt"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_orders }}">{{ total_orders }}</div>
+                    <div class="stat-label">Total Orders</div>
+                    <div style="font-size:0.72rem;color:var(--gray-400);margin-top:0.2rem;">{{ today_orders }} today
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-4">
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="bi bi-currency-rupee"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" style="font-size:1.4rem;">₹{{ "%.0f"|format(total_revenue) }}</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div style="font-size:0.72rem;color:var(--gray-400);margin-top:0.2rem;">₹{{
+                        "%.0f"|format(today_revenue) }} today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary stats row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 reveal reveal-delay-1">
+            <div class="stat-card" style="padding:1rem 1.25rem;">
+                <div class="stat-icon warning" style="width:40px;height:40px;font-size:1.1rem;"><i
+                        class="bi bi-clock"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" style="font-size:1.4rem;" data-counter="{{ pending_orders }}">{{
+                        pending_orders }}</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-2">
+            <div class="stat-card" style="padding:1rem 1.25rem;">
+                <div class="stat-icon success" style="width:40px;height:40px;font-size:1.1rem;"><i
+                        class="bi bi-check2-circle"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" style="font-size:1.4rem;" data-counter="{{ completed_orders }}">{{
+                        completed_orders }}</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-3">
+            <div class="stat-card" style="padding:1rem 1.25rem;">
+                <div class="stat-icon info" style="width:40px;height:40px;font-size:1.1rem;"><i
+                        class="bi bi-menu-button-wide"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" style="font-size:1.4rem;" data-counter="{{ total_menu_items }}">{{
+                        total_menu_items }}</div>
+                    <div class="stat-label">Menu Items</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-4">
+            <div class="stat-card" style="padding:1rem 1.25rem;">
+                <div class="stat-icon orange" style="width:40px;height:40px;font-size:1.1rem;"><i
+                        class="bi bi-person-check"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" style="font-size:1.4rem;" data-counter="{{ active_users }}">{{ active_users
+                        }}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Quick Actions row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 reveal">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-pie-chart text-brand"></i>Orders by Status
+                </div>
+                <div class="card-body">
+                    {% for status, count in orders_by_status %}
+                    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+                        <span class="badge status-{{ status|lower }}" style="min-width:90px;justify-content:center;">{{
+                            status }}</span>
+                        <div
+                            style="flex:1;background:var(--gray-100);border-radius:var(--radius-full);height:8px;overflow:hidden;">
+                            <div
+                                style="width:{{ (count / (total_orders or 1) * 100)|round }}%;height:100%;background:var(--gradient-primary);border-radius:var(--radius-full);transition:width 1s ease;">
+                            </div>
+                        </div>
+                        <span
+                            style="font-family:var(--font-heading);font-weight:700;font-size:0.9rem;color:var(--gray-700);min-width:24px;text-align:right;">{{
+                            count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 reveal reveal-delay-2">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-lightning text-brand"></i>Quick Actions
+                </div>
+                <div class="card-body d-flex flex-column gap-2">
+                    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-people me-2"></i>Manage Users
+                    </a>
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-success text-start">
+                        <i class="bi bi-bar-chart me-2"></i>View Reports
+                    </a>
+                    <a href="{{ url_for('admin.manage_users', role='provider') }}"
+                        class="btn btn-outline-info text-start">
+                        <i class="bi bi-shop me-2"></i>View Providers
+                    </a>
+                    <a href="{{ url_for('admin.manage_users', status='inactive') }}"
+                        class="btn btn-outline-warning text-start">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Inactive Users
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card mb-4 reveal">
+        <div class="card-header">
+            <i class="bi bi-clock-history text-brand"></i>Recent Orders
+            <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-outline-primary ms-auto">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Provider</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><span
+                                style="font-family:var(--font-heading);font-weight:700;color:var(--brand-primary);">#{{
+                                order.token_number }}</span></td>
+                        <td style="font-weight:500;">{{ order.customer.name }}</td>
+                        <td style="color:var(--gray-500);">{{ order.provider_user.company_name or
+                            order.provider_user.name }}</td>
+                        <td style="font-weight:600;">₹{{ "%.2f"|format(order.total_amount) }}</td>
+                        <td><span class="badge status-{{ order.order_status|lower }}">{{ order.order_status }}</span>
+                        </td>
+                        <td style="font-size:0.8rem;color:var(--gray-400);">{{ order.created_at.strftime('%d %b, %I:%M
+                            %p') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400);">No orders yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="card mb-4 reveal">
+        <div class="card-header">
+            <i class="bi bi-person-plus text-brand"></i>Recent Registrations
+            <a href="{{ url_for('admin.manage_users') }}" class="btn btn-sm btn-outline-primary ms-auto">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Company</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in recent_users %}
+                    <tr>
+                        <td style="font-weight:600;">{{ user.name }}</td>
+                        <td style="color:var(--gray-500);font-size:0.85rem;">{{ user.email }}</td>
+                        <td>
+                            <span class="badge
+                                {% if user.role == 'user' %}status-preparing
+                                {% elif user.role == 'provider' %}status-ready
+                                {% elif user.role == 'vendor' %}status-pending
+                                {% else %}status-completed{% endif %}">
+                                {{ user.role|upper }}
+                            </span>
+                        </td>
+                        <td style="color:var(--gray-500);">{{ user.company_name or '—' }}</td>
+                        <td style="font-size:0.8rem;color:var(--gray-400);">{{ user.date_joined.strftime('%d %b %Y') }}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge status-completed">Active</span>
+                            {% else %}
+                            <span class="badge status-cancelled">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400);">No registered
+                            users yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ML Analytics -->
+    {% include 'admin/ml_analytics.html' %}
+
+</div>
+{% endblock %}

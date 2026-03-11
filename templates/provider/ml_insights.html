@@ -1,0 +1,215 @@
+<!-- ML Insights for Provider Dashboard -->
+
+<!-- Demand Forecast Section -->
+{% if demand_forecast %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>7-Day Demand Forecast</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="demandForecastChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-warning h-100">
+            <div class="card-header bg-warning">
+                <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Forecast Summary</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    {% for day in demand_forecast[:3] %}
+                    <li class="mb-2">
+                        <strong>{{ day.date }}</strong><br>
+                        <span class="text-muted">Expected: </span>
+                        <span class="badge bg-primary">{{ day.predicted_orders }} orders</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Popular Items Section -->
+{% if popular_items %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-star-fill me-2"></i>Predicted Popular Items Today</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for item in popular_items[:5] %}
+                    <div class="col-md-4 col-lg-2">
+                        <div class="text-center p-3 border rounded">
+                            <i class="bi bi-trophy-fill text-warning" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2 mb-1">{{ item.name }}</h6>
+                            <small class="text-muted">₹{{ item.price }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Pricing Insights Section -->
+{% if pricing_insights %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-danger h-100">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0"><i class="bi bi-arrow-down-circle me-2"></i>Underpriced Items</h6>
+            </div>
+            <div class="card-body">
+                {% if pricing_insights.underpriced %}
+                <ul class="list-unstyled mb-0">
+                    {% for item in pricing_insights.underpriced[:3] %}
+                    <li class="mb-2">
+                        <strong>{{ item.name }}</strong><br>
+                        <small class="text-muted">₹{{ item.current_price }} → Consider increasing</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No underpriced items</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-warning h-100">
+            <div class="card-header bg-warning">
+                <h6 class="mb-0"><i class="bi bi-arrow-up-circle me-2"></i>Overpriced Items</h6>
+            </div>
+            <div class="card-body">
+                {% if pricing_insights.overpriced %}
+                <ul class="list-unstyled mb-0">
+                    {% for item in pricing_insights.overpriced[:3] %}
+                    <li class="mb-2">
+                        <strong>{{ item.name }}</strong><br>
+                        <small class="text-muted">₹{{ item.current_price }} → Consider decreasing</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No overpriced items</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-check-circle me-2"></i>Optimally Priced</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h2 class="text-success mb-0">{{ pricing_insights.optimal|length }}</h2>
+                    <small class="text-muted">items priced well</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Anomaly Alerts Section -->
+{% if anomalies and anomalies|length > 0 %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Unusual Orders Detected</h5>
+                <span class="badge bg-light text-danger">{{ anomalies|length }}</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">These orders show unusual patterns and may need review</p>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Amount</th>
+                                <th>Time</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for anomaly in anomalies[:5] %}
+                            <tr>
+                                <td><strong>{{ anomaly.token_number }}</strong></td>
+                                <td>₹{{ anomaly.total_amount }}</td>
+                                <td>{{ anomaly.created_at }}</td>
+                                <td><small class="text-danger">{{ anomaly.reason }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+{% if demand_forecast %}
+// Demand Forecast Chart
+const forecastCtx = document.getElementById('demandForecastChart');
+if (forecastCtx) {
+    const forecastData = {{ demand_forecast | tojson }};
+    new Chart(forecastCtx, {
+        type: 'line',
+        data: {
+            labels: forecastData.map(d => d.date),
+            datasets: [{
+                label: 'Predicted Orders',
+                data: forecastData.map(d => d.predicted_orders),
+                borderColor: 'rgb(13, 110, 253)',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Expected: ' + context.parsed.y + ' orders';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 5
+                    }
+                }
+            }
+        }
+    });
+}
+{% endif %}
+</script>

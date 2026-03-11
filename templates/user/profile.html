@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card food-card">
+                <div class="card-header text-center">
+                    <h3 class="gradient-text mb-0">
+                        <i class="bi bi-person-gear me-2"></i>Profile Settings
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <!-- Profile Picture -->
+                            <div class="col-12 text-center mb-3">
+                                {% if current_user.profile_picture %}
+                                <img src="{{ url_for('static', filename=current_user.profile_picture.replace('static/', '')) }}" alt="Profile" 
+                                     class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-gradient d-inline-flex align-items-center justify-content-center mb-3" 
+                                     style="width: 150px; height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <i class="bi bi-person" style="font-size: 4rem; color: white;"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <label for="profile_picture" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-camera me-1"></i>Change Picture
+                                    </label>
+                                    <input type="file" class="d-none" id="profile_picture" name="profile_picture" accept="image/*">
+                                </div>
+                            </div>
+
+                            <!-- Name -->
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ current_user.name }}" required>
+                            </div>
+
+                            <!-- Email (Read-only) -->
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" 
+                                       value="{{ current_user.email }}" readonly>
+                                <div class="form-text">Email cannot be changed</div>
+                            </div>
+
+                            <!-- Company -->
+                            <div class="col-12">
+                                <label for="company" class="form-label">Company *</label>
+                                <input type="text" class="form-control" id="company" name="company_name"
+                                       value="{{ current_user.company_name }}" required>
+                            </div>
+
+                            <!-- State -->
+                            <div class="col-md-6">
+                                <label for="state" class="form-label">State *</label>
+                                <select class="form-select" id="state" name="state" required>
+                                    <option value="">Select State</option>
+                                    {% for state in states %}
+                                    <option value="{{ state }}" {% if state == current_user.state %}selected{% endif %}>
+                                        {{ state }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- City -->
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">City *</label>
+                                <select class="form-select" id="city" name="city" required>
+                                    <option value="">Select City</option>
+                                    {% for city in cities %}
+                                    <option value="{{ city }}" {% if city == current_user.city %}selected{% endif %}>
+                                        {{ city }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Select state first to load cities</div>
+                            </div>
+
+                            <!-- Role Badge -->
+                            <div class="col-12">
+                                <label class="form-label">Role</label>
+                                <div>
+                                    {% if current_user.role == 'user' %}
+                                    <span class="badge bg-info">👤 Employee</span>
+                                    {% elif current_user.role == 'provider' %}
+                                    <span class="badge bg-success">🏪 Canteen Provider</span>
+                                    {% elif current_user.role == 'vendor' %}
+                                    <span class="badge bg-warning">🚛 Food Vendor</span>
+                                    {% elif current_user.role == 'admin' %}
+                                    <span class="badge bg-danger">⚙️ Administrator</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="bi bi-check-circle me-2"></i>Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stateSelect = document.getElementById('state');
+    const citySelect = document.getElementById('city');
+    
+    // Handle state change
+    stateSelect.addEventListener('change', function() {
+        const selectedState = this.value;
+        
+        if (selectedState) {
+            citySelect.disabled = false;
+            citySelect.innerHTML = '<option value="">Loading cities...</option>';
+            
+            fetch(`/auth/get-cities/${selectedState}`)
+                .then(response => response.json())
+                .then(cities => {
+                    citySelect.innerHTML = '<option value="">Select City</option>';
+                    cities.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.value;
+                        option.textContent = city.text;
+                        citySelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading cities:', error);
+                    citySelect.innerHTML = '<option value="">Error loading cities</option>';
+                });
+        } else {
+            citySelect.disabled = true;
+            citySelect.innerHTML = '<option value="">Select City</option>';
+        }
+    });
+});
+</script>
+{% endblock %}

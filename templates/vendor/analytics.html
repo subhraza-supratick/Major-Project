@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Vendor Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Stat Cards ── */
+    .v-stat-card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid rgba(0, 0, 0, .06);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .v-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .v-stat-icon {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .v-stat-icon.orange {
+        background: rgba(255, 107, 53, .12);
+        color: var(--brand-primary);
+    }
+
+    .v-stat-icon.blue {
+        background: rgba(59, 130, 246, .12);
+        color: #3b82f6;
+    }
+
+    .v-stat-icon.green {
+        background: rgba(22, 163, 74, .12);
+        color: #16a34a;
+    }
+
+    .v-stat-icon.amber {
+        background: rgba(245, 158, 11, .12);
+        color: #d97706;
+    }
+
+    .v-stat-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--gray-900);
+        line-height: 1;
+    }
+
+    .v-stat-label {
+        font-size: .78rem;
+        font-weight: 500;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-top: .3rem;
+    }
+
+    /* ── Dark-header table ── */
+    .tbl-dark-head thead th {
+        background: var(--brand-dark);
+        color: #e0e0f0;
+        font-size: .73rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        border: none;
+        padding: .85rem 1rem;
+    }
+
+    .tbl-dark-head tbody tr:hover {
+        background: rgba(255, 107, 53, .05);
+    }
+
+    /* ── Rank badge ── */
+    .rank-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .rank-1 {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .rank-2 {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .rank-3 {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .rank-other {
+        background: var(--gray-100);
+        color: var(--gray-500);
+    }
+
+    /* Dark mode */
+    body.dark-mode .v-stat-card {
+        background: #1a1a2e;
+        border-color: rgba(255, 255, 255, .07);
+    }
+
+    body.dark-mode .v-stat-value {
+        color: var(--gray-900);
+    }
+
+    body.dark-mode .rank-1 {
+        background: rgba(251, 191, 36, .15);
+        color: #fbbf24;
+    }
+
+    body.dark-mode .rank-2 {
+        background: rgba(148, 163, 184, .1);
+        color: #cbd5e1;
+    }
+
+    body.dark-mode .rank-3 {
+        background: rgba(248, 113, 113, .12);
+        color: #fca5a5;
+    }
+
+    body.dark-mode .rank-other {
+        background: rgba(255, 255, 255, .07);
+        color: var(--gray-500);
+    }
+
+    body.dark-mode .tbl-dark-head tbody tr:hover {
+        background: rgba(255, 107, 53, .08);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div>
+            <h1 class="h3 mb-1 gradient-text">
+                <i class="bi bi-graph-up-arrow me-2"></i>Analytics &amp; Reports
+            </h1>
+            <p class="text-muted mb-0 small">
+                <i class="bi bi-calendar-range me-1"></i>
+                {{ start_date.strftime('%d %b') }} – {{ end_date.strftime('%d %b %Y') }}
+            </p>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="v-stat-card">
+                <div class="v-stat-icon orange"><i class="bi bi-box-seam"></i></div>
+                <div>
+                    <div class="v-stat-value">{{ total_items }}</div>
+                    <div class="v-stat-label">Total Items</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="v-stat-card">
+                <div class="v-stat-icon blue"><i class="bi bi-cart-check"></i></div>
+                <div>
+                    <div class="v-stat-value">{{ total_orders }}</div>
+                    <div class="v-stat-label">Total Orders</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="v-stat-card">
+                <div class="v-stat-icon green"><i class="bi bi-shop"></i></div>
+                <div>
+                    <div class="v-stat-value">{{ active_providers }}</div>
+                    <div class="v-stat-label">Active Providers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="v-stat-card">
+                <div class="v-stat-icon amber"><i class="bi bi-currency-rupee"></i></div>
+                <div>
+                    <div class="v-stat-value">₹{{ "%.0f"|format(total_revenue) }}</div>
+                    <div class="v-stat-label">Total Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Row -->
+    <div class="row g-3">
+
+        <!-- Top Selling Items -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-trophy text-brand"></i>
+                    <span class="fw-semibold">Top Selling Items</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if top_items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 tbl-dark-head">
+                            <thead>
+                                <tr>
+                                    <th style="width:56px">Rank</th>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in top_items %}
+                                <tr>
+                                    <td>
+                                        <span
+                                            class="rank-num {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                            #{{ loop.index }}
+                                        </span>
+                                    </td>
+                                    <td><strong>{{ item.name }}</strong></td>
+                                    <td>{{ item.total_quantity }}<small class="text-muted ms-1">units</small></td>
+                                    <td class="fw-semibold text-brand">₹{{ "%.2f"|format(item.total_revenue) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-graph-down" style="font-size:2.5rem; opacity:.3;"></i>
+                        <p class="text-muted mt-2 mb-0">No sales data yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Providers -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-shop text-brand"></i>
+                    <span class="fw-semibold">Top Providers</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if top_providers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 tbl-dark-head">
+                            <thead>
+                                <tr>
+                                    <th>Provider</th>
+                                    <th>Company</th>
+                                    <th>Orders</th>
+                                    <th>Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for provider in top_providers %}
+                                <tr>
+                                    <td class="fw-semibold">{{ provider.name }}</td>
+                                    <td><small class="text-muted">{{ provider.company_name or '—' }}</small></td>
+                                    <td>{{ provider.total_ordered }}<small class="text-muted ms-1">units</small></td>
+                                    <td class="fw-bold text-brand">₹{{ "%.2f"|format(provider.total_spent) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-shop" style="font-size:2.5rem; opacity:.3;"></i>
+                        <p class="text-muted mt-2 mb-0">No provider data yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

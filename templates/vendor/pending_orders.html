@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Pending Orders — Vendor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-table tbody tr {
+        cursor: default;
+        transition: background .15s;
+    }
+
+    .history-table tbody tr:hover {
+        background: rgba(255, 107, 53, 0.04);
+    }
+
+    /* Filter bar */
+    .filter-bar {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    /* Status chips */
+    .chip-pending {
+        background: #fff7e0;
+        color: #b7830a;
+        font-weight: 700;
+    }
+
+    /* Payment screenshot preview */
+    .screenshot-thumb {
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        border: 2px solid var(--gray-100);
+        cursor: pointer;
+        transition: transform .15s;
+    }
+
+    .screenshot-thumb:hover {
+        transform: scale(1.08);
+    }
+
+    /* Action buttons */
+    .btn-verify {
+        background: linear-gradient(135deg, #0a7a4a, #0bd57a);
+        color: white;
+        border: none;
+        border-radius: var(--radius-full) !important;
+        font-size: .78rem;
+        padding: 5px 14px;
+        font-weight: 600;
+    }
+
+    .btn-verify:hover {
+        filter: brightness(1.1);
+        color: white;
+    }
+
+    .btn-reject {
+        background: linear-gradient(135deg, #c0392b, #e74c3c);
+        color: white;
+        border: none;
+        border-radius: var(--radius-full) !important;
+        font-size: .78rem;
+        padding: 5px 14px;
+        font-weight: 600;
+    }
+
+    .btn-reject:hover {
+        filter: brightness(1.1);
+        color: white;
+    }
+
+    .txn-code {
+        font-family: monospace;
+        font-size: .78rem;
+        background: var(--cream);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--gray-800);
+        border: 1px solid var(--gray-100);
+        display: inline-block;
+    }
+
+    .page-link {
+        border-radius: var(--radius-full) !important;
+        margin: 0 2px;
+        border: none;
+        color: var(--gray-700);
+        font-weight: 600;
+        font-size: .85rem;
+        padding: .4rem .85rem;
+    }
+
+    .page-item.active .page-link {
+        background: var(--brand-primary);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+    <!-- Page Header -->
+    <div class="page-header mb-4 reveal">
+        <div>
+            <h1 class="page-title"><span class="me-2">⏳</span>Pending Orders</h1>
+            <p class="page-subtitle">Review payment proofs and confirm or reject provider orders</p>
+        </div>
+    </div>
+
+    {% if pending_orders %}
+    <!-- Info banner -->
+    <div class="reveal reveal-delay"
+        style="background:linear-gradient(135deg,rgba(255,107,53,.08),rgba(255,107,53,.02));border:1.5px solid rgba(255,107,53,.2);border-radius:var(--radius-xl);padding:.85rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem;">
+        <i class="bi bi-info-circle-fill" style="color:var(--brand-primary);font-size:1.1rem;"></i>
+        <span style="font-size:.88rem;color:var(--gray-700);">
+            You have <strong>{{ pending_orders|length }}</strong> order{{ 's' if pending_orders|length != 1 else '' }}
+            awaiting payment verification.
+            Verify the payment proof before confirming.
+        </span>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card reveal" style="border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-md);">
+        <div class="table-responsive">
+            <table class="table history-table mb-0">
+                <thead>
+                    <tr style="background:var(--surface-dark);">
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            #ID</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Provider</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Item & Qty</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Amount</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Transaction ID</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Proof</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Order Date</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Delivery</th>
+                        <th
+                            style="color:rgba(255,255,255,.5);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:1rem 1.25rem;">
+                            Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in pending_orders %}
+                    <tr>
+                        <td style="padding:1rem 1.25rem;">
+                            <span
+                                style="font-family:var(--font-heading);font-weight:800;color:var(--brand-primary);">#{{
+                                order.order_id }}</span>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <div style="font-weight:700;color:var(--gray-900);font-size:.92rem;">
+                                {{ order.provider.company_name or order.provider.name }}
+                            </div>
+                            <div style="font-size:.75rem;color:var(--gray-400);">{{ order.provider.name }}</div>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <div style="font-weight:600;color:var(--gray-800);font-size:.88rem;">{{
+                                order.vendor_item.name }}</div>
+                            <div style="font-size:.75rem;color:var(--gray-400);">{{ order.quantity }} units</div>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <span style="font-weight:800;color:var(--gray-900);font-size:.95rem;">₹{{
+                                order.total_amount|round(2) }}</span>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            {% if order.transaction_id %}
+                            <span class="txn-code">{{ order.transaction_id }}</span>
+                            {% else %}
+                            <span style="font-size:.8rem;color:var(--gray-400);">Not provided</span>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            {% if order.payment_screenshot %}
+                            <a href="{{ url_for('static', filename=order.payment_screenshot.replace('static/', '')) }}"
+                                target="_blank">
+                                <img src="{{ url_for('static', filename=order.payment_screenshot.replace('static/', '')) }}"
+                                    class="screenshot-thumb" alt="Payment proof"
+                                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                            </a>
+                            <a href="{{ url_for('static', filename=order.payment_screenshot.replace('static/', '')) }}"
+                                target="_blank" class="btn btn-sm btn-outline-secondary"
+                                style="display:none;border-radius:var(--radius-full);font-size:.75rem;">
+                                <i class="bi bi-image me-1"></i>View
+                            </a>
+                            {% else %}
+                            <span style="font-size:.8rem;color:var(--gray-400);">No screenshot</span>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <div style="font-size:.85rem;font-weight:600;color:var(--gray-800);">{{
+                                order.created_at.strftime('%d %b %Y') }}</div>
+                            <div style="font-size:.75rem;color:var(--gray-400);">{{ order.created_at.strftime('%I:%M
+                                %p') }}</div>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <div style="font-size:.85rem;font-weight:600;color:var(--gray-800);">{{
+                                order.delivery_date.strftime('%d %b %Y') }}</div>
+                            <div style="font-size:.75rem;color:var(--gray-400);">{{ order.delivery_time_slot }}</div>
+                        </td>
+
+                        <td style="padding:1rem 1.25rem;">
+                            <div class="d-flex gap-2">
+                                <form method="POST"
+                                    action="{{ url_for('vendor.verify_payment', order_id=order.order_id) }}"
+                                    onsubmit="return confirm('Confirm payment is verified for this order?')">
+                                    <button type="submit" class="btn-verify">
+                                        <i class="bi bi-check-circle me-1"></i>Verify
+                                    </button>
+                                </form>
+                                <form method="POST"
+                                    action="{{ url_for('vendor.reject_payment', order_id=order.order_id) }}"
+                                    onsubmit="return confirm('Reject this order due to invalid payment?')">
+                                    <button type="submit" class="btn-reject">
+                                        <i class="bi bi-x-circle me-1"></i>Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('vendor.pending_orders', page=pagination.prev_num) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('vendor.pending_orders', page=page_num) }}">{{ page_num }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('vendor.pending_orders', page=pagination.next_num) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state reveal">
+        <i class="bi bi-clock-history"></i>
+        <h3>No Pending Orders</h3>
+        <p style="color:var(--gray-400);">All caught up! No orders awaiting payment verification.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

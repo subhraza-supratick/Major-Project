@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item - Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil me-2"></i>Edit Vendor Item
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Item Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ vendor_item.name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="image" class="form-label">Food Image</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                <div class="form-text">Upload new image to replace current one</div>
+                            </div>
+                            {% if vendor_item.image_url %}
+                            <div class="col-12">
+                                <label class="form-label">Current Image</label>
+                                <div>
+                                    <img src="{{ vendor_item.image_url }}" alt="{{ vendor_item.name }}" 
+                                         style="max-width: 200px; max-height: 200px; object-fit: cover;" class="rounded">
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-6">
+                                <label for="bulk_price" class="form-label">Bulk Price (₹ per unit) *</label>
+                                <input type="number" class="form-control" id="bulk_price" name="bulk_price" 
+                                       step="0.01" min="0" value="{{ vendor_item.bulk_price }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="min_order_quantity" class="form-label">Minimum Order Quantity *</label>
+                                <input type="number" class="form-control" id="min_order_quantity" 
+                                       name="min_order_quantity" min="1" 
+                                       value="{{ vendor_item.min_order_quantity }}" required>
+                                <div class="form-text">Providers must order at least this quantity</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preparation_hours" class="form-label">Preparation Time (Hours) *</label>
+                                <input type="number" class="form-control" id="preparation_hours" 
+                                       name="preparation_hours" min="1" max="168" 
+                                       value="{{ vendor_item.preparation_hours }}" required>
+                                <div class="form-text">Hours needed to prepare this item</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Food Type *</label>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-success flex-fill food-type-btn {% if vendor_item.food_type == 'veg' %}active{% endif %}" 
+                                            data-type="veg" onclick="selectFoodType('veg')">
+                                        <i class="bi bi-circle-fill me-1"></i>Veg
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger flex-fill food-type-btn {% if vendor_item.food_type == 'non-veg' %}active{% endif %}" 
+                                            data-type="non-veg" onclick="selectFoodType('non-veg')">
+                                        <i class="bi bi-circle-fill me-1"></i>Non-Veg
+                                    </button>
+                                </div>
+                                <input type="hidden" name="food_type" id="food_type" value="{{ vendor_item.food_type }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"
+                                          placeholder="Describe your bulk food item...">{{ vendor_item.description or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="availability_status" 
+                                           name="availability_status" 
+                                           {% if vendor_item.availability_status %}checked{% endif %}>
+                                    <label class="form-check-label" for="availability_status">
+                                        Available for ordering
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Update Item
+                            </button>
+                            <a href="{{ url_for('vendor.manage_items') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectFoodType(type) {
+    document.getElementById('food_type').value = type;
+    document.querySelectorAll('.food-type-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.type === type) {
+            btn.classList.add('active');
+        }
+    });
+}
+</script>
+{% endblock %}

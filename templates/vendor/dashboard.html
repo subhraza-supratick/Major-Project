@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Vendor Dashboard — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Welcome banner -->
+    <div class="welcome-banner reveal">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h2>Vendor Central 🚛</h2>
+                <p class="mb-0">{{ current_user.company_name or 'Independent Vendor' }} · {{ current_user.city or '' }}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('vendor.manage_items') }}" class="btn btn-primary">
+                    <i class="bi bi-box-seam"></i>Manage Items
+                </a>
+                <a href="{{ url_for('vendor.provider_orders') }}" class="btn btn-outline-light">
+                    <i class="bi bi-receipt-cutoff"></i>Order History
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 reveal reveal-delay-1">
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="bi bi-box-seam"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_items }}">{{ total_items }}</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-2">
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ active_items }}">{{ active_items }}</div>
+                    <div class="stat-label">Active Items</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-3">
+            <div class="stat-card">
+                <div class="stat-icon info"><i class="bi bi-shop"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ active_providers }}">{{ active_providers }}</div>
+                    <div class="stat-label">Active Providers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 reveal reveal-delay-4">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="bi bi-cart-check"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" data-counter="{{ total_orders }}">{{ total_orders }}</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Orders -->
+    <div class="card reveal">
+        <div class="card-header">
+            <i class="bi bi-hourglass-split text-brand"></i>Active Orders
+        </div>
+        <div class="card-body p-0">
+            {% if active_orders %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                            <th>Delivery</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in active_orders %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div
+                                        style="width:32px;height:32px;border-radius:8px;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;flex-shrink:0;">
+                                        {{ order.provider.name[0].upper() }}
+                                    </div>
+                                    <span style="font-weight:500;font-size:0.9rem;">{{ order.provider.name }}</span>
+                                </div>
+                            </td>
+                            <td style="font-weight:500;">{{ order.vendor_item.name }}</td>
+                            <td>
+                                <span
+                                    style="background:var(--gray-100);padding:0.2rem 0.6rem;border-radius:var(--radius-full);font-size:0.85rem;font-weight:600;">
+                                    {{ order.quantity }}
+                                </span>
+                            </td>
+                            <td style="font-weight:600;">₹{{ order.total_amount }}</td>
+                            <td style="font-size:0.8rem;color:var(--gray-500);">
+                                {{ order.delivery_date.strftime('%d %b') }}<br>
+                                <span style="color:var(--gray-400);">{{ order.delivery_time_slot }}</span>
+                            </td>
+                            <td>
+                                {% if order.order_status == 'Pending' %}
+                                <span class="badge status-pending"><i class="bi bi-clock"></i>Pending</span>
+                                {% else %}
+                                <span class="badge status-preparing"><i class="bi bi-check2"></i>Confirmed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    {% if order.order_status == 'Pending' %}
+                                    <form method="POST"
+                                        action="{{ url_for('vendor.confirm_order', order_id=order.order_id) }}"
+                                        class="d-inline">
+                                        <button class="btn btn-sm btn-success btn-icon" title="Confirm"><i
+                                                class="bi bi-check2"></i></button>
+                                    </form>
+                                    <form method="POST"
+                                        action="{{ url_for('vendor.cancel_order', order_id=order.order_id) }}"
+                                        class="d-inline" onsubmit="return confirm('Cancel order?')">
+                                        <button class="btn btn-sm btn-danger btn-icon" title="Cancel"><i
+                                                class="bi bi-x"></i></button>
+                                    </form>
+                                    {% elif order.order_status == 'Confirmed' %}
+                                    <form method="POST"
+                                        action="{{ url_for('vendor.mark_delivered', order_id=order.order_id) }}"
+                                        class="d-inline">
+                                        <button class="btn btn-sm btn-primary" title="Mark Delivered"><i
+                                                class="bi bi-truck"></i>Deliver</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <h4>No active orders</h4>
+                <p>New orders from providers will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

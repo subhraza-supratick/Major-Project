@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Cart - AI Foodie Paradise{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0 gradient-text">
+                    <i class="bi bi-cart-heart me-2"></i>Your Multi-Vendor Cart
+                </h1>
+                <div class="text-muted">
+                    <i class="bi bi-geo-alt me-1"></i>{{ current_user.city }}, {{ current_user.state }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if multi_cart %}
+        <div class="row g-4">
+            <!-- Provider Carts -->
+            <div class="col-lg-8">
+                {% for provider_id, provider_cart in multi_cart.items() %}
+                <div class="card food-card mb-4 vendor-glow">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-shop me-2"></i>{{ provider_cart.provider_name }}
+                            </h5>
+                            <span class="badge" style="background: var(--gradient-primary);">
+                                {{ provider_cart.items|length }} items
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% for item_id, item in provider_cart.items.items() %}
+                        <div class="row align-items-center mb-3 p-3" style="background: var(--light-bg); border-radius: var(--border-radius-sm);">
+                            <div class="col-md-6">
+                                <h6 class="mb-1 fw-bold">{{ item.name }}</h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-truck me-1"></i>by {{ item.vendor_name }}
+                                </small>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <form method="POST" action="{{ url_for('user.update_cart', item_id=item.mapping_id) }}" class="d-flex align-items-center">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="decreaseQuantity(this)">
+                                            <i class="bi bi-dash"></i>
+                                        </button>
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                               min="1" max="50" class="form-control form-control-sm mx-2 text-center quantity-input" 
+                                               style="width: 60px;" onchange="this.form.submit()">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="increaseQuantity(this)">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <span class="fw-bold">{{ "₹%.2f"|format(item.price) }}</span>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <span class="fw-bold text-success">{{ "₹%.2f"|format(item.price * item.quantity) }}</span>
+                                <br>
+                                <a href="{{ url_for('user.remove_from_cart', item_id=item.mapping_id) }}" 
+                                   class="btn btn-outline-danger btn-sm mt-1">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">Provider Total:</h6>
+                                <h5 class="mb-0 gradient-text">{{ "₹%.2f"|format(provider_cart.total) }}</h5>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <form method="POST" action="{{ url_for('user.checkout_provider', provider_id=provider_id) }}">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-credit-card me-2"></i>Checkout from {{ provider_cart.provider_name }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card food-card sticky-top" style="top: 100px;">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-receipt me-2"></i>Order Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Providers:</span>
+                                <span class="fw-bold">{{ multi_cart|length }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Items:</span>
+                                <span class="fw-bold">
+                                    {% set total_items = 0 %}
+                                    {% for provider_cart in multi_cart.values() %}
+                                        {% set total_items = total_items + provider_cart.items|length %}
+                                    {% endfor %}
+                                    {{ total_items }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            {% for provider_id, provider_cart in multi_cart.items() %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">{{ provider_cart.provider_name }}:</span>
+                                <span>{{ "₹%.2f"|format(provider_cart.total) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5 class="mb-0">Grand Total:</h5>
+                            <h4 class="mb-0 gradient-text">{{ "₹%.2f"|format(grand_total) }}</h4>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <small>You'll need to checkout separately from each provider, just like Zomato!</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('user.menu') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-circle me-2"></i>Add More Items
+                            </a>
+                            <button type="button" class="btn btn-success" onclick="checkoutAll()">
+                                <i class="bi bi-lightning me-2"></i>Checkout All Providers
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-cart-x"></i>
+            <h3>Your Cart is Empty</h3>
+            <p>Discover delicious food from multiple vendors in your city</p>
+            <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+                <i class="bi bi-search me-2"></i>Explore Menu
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function increaseQuantity(btn) {
+    const input = btn.previousElementSibling;
+    const currentValue = parseInt(input.value);
+    if (currentValue < 50) {
+        input.value = currentValue + 1;
+        input.form.submit();
+    }
+}
+
+function decreaseQuantity(btn) {
+    const input = btn.nextElementSibling;
+    const currentValue = parseInt(input.value);
+    if (currentValue > 1) {
+        input.value = currentValue - 1;
+        input.form.submit();
+    }
+}
+
+function checkoutAll() {
+    const providers = {{ multi_cart.keys()|list|tojson }};
+    let currentIndex = 0;
+    
+    function checkoutNext() {
+        if (currentIndex < providers.length) {
+            const providerId = providers[currentIndex];
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/user/checkout-provider/${providerId}`;
+            document.body.appendChild(form);
+            form.submit();
+            currentIndex++;
+        }
+    }
+    
+    if (confirm(`You will checkout from ${providers.length} providers separately. Continue?`)) {
+        checkoutNext();
+    }
+}
+</script>
+{% endblock %}
